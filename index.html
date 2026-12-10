@@ -12,14 +12,14 @@
 <div id="hud">
  <div class="top"><div class="glass"><div class="brand">ANIME BALL RUN</div><div class="stat" id="animeName">Choose an anime</div></div><div class="glass" style="text-align:right"><div class="score" id="score">0</div><div class="stat">DISTANCE</div></div><div class="glass" id="char"><img id="portrait" alt=""><div><div id="charName" style="font-weight:800;font-size:12px">Ready?</div><div class="stat">RUNNER</div></div></div></div>
  <div id="notice"></div>
- <div id="panel"><button class="control" id="left">◀</button><button class="control grow" id="pause">Ⅱ PAUSE</button><button class="control" id="right">▶</button><button class="control" id="menuBtn">☰</button></div>
+ <div id="panel"><button class="control" id="left">◀</button><button class="control grow" id="pause">Ⅱ PAUSE</button><button class="control" id="right">▶</button><button class="control" id="skipSong">♫ NEXT</button><button class="control" id="menuBtn">☰</button></div>
 </div>
 <div id="menu"><div id="menuCard">
 <h1>ANIME BALL RUN</h1><div class="sub">Ride a twisting 3D cave track. Collect anime characters, dodge the walls and keep the music moving.</div>
 <label class="field" for="mode">ANIME MODE</label><select id="mode"><option value="manual">Choose an anime</option><option value="random">Surprise me (random anime)</option></select>
 <label class="field" for="search">FIND AN ANIME — 150+ TITLES</label><input id="search" placeholder="Search anime title..." autocomplete="off">
 <div id="animeList"></div>
-<label class="field" for="music">YOUR MUSIC (optional)</label><input id="music" type="file" accept="audio/*">
+<label class="field" for="jamendoKey">MASSIVE RANDOM MUSIC LIBRARY</label><input id="jamendoKey" placeholder="Jamendo Client ID (optional)" autocomplete="off"><button class="control" id="loadMusic" style="width:100%;margin-top:7px">LOAD MUSIC COLLECTION</button><div class="small" id="musicStatus">Connect a Jamendo app ID to browse a large catalog. You can also choose your own audio file below.</div><label class="field" for="music">OR USE A MUSIC FILE FROM YOUR PHONE</label><input id="music" type="file" accept="audio/*">
 <div class="row"><button class="control" id="soundToggle">SOUND: ON</button><button class="control" id="lang">العربية / EN</button></div>
 <button class="primary" id="start">START RUN</button>
 <div class="small">Character portraits and names are requested from the public Jikan/MyAnimeList data API when available. Music plays from a file you choose. AI singing voices are not connected yet; no voice-generation service or paid account has been activated.</div>
@@ -64,9 +64,43 @@ renderer.render(scene,camera)}
 function steer(dir){if(!running||paused)return;velocity+=dir*18}
 $('#left').onpointerdown=()=>steer(-1);$('#right').onpointerdown=()=>steer(1);let keys={};addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')steer(-1);if(e.key==='ArrowRight'||e.key==='d')steer(1);if(e.key===' ')togglePause()});
 function togglePause(){paused=!paused;$('#pause').textContent=paused?'▶ RESUME':'Ⅱ PAUSE'}$('#pause').onclick=togglePause;$('#menuBtn').onclick=()=>{$('#menu').classList.remove('hide');paused=true};
-let audio=new Audio();audio.loop=true;$('#music').onchange=e=>{const f=e.target.files?.[0];if(f){if(musicURL)URL.revokeObjectURL(musicURL);musicURL=URL.createObjectURL(f);audio.src=musicURL}};
+let audio=new Audio();audio.loop=false;let musicLibrary=[],musicBag=[],playedMusic=new Set(),musicSource='none';
+const musicGenres=['soundtrack','electronic','rock','metal','classical','hiphop','pop','ambient','jazz','world'];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function refillMusicBag(){musicBag=shuffle(musicLibrary.filter(t=>!playedMusic.has(t.id)));if(!musicBag.length){playedMusic.clear();musicBag=shuffle([...musicLibrary])}}
+async function loadMusicCollection(){
+ const clientId=$('#jamendoKey').value.trim();if(!clientId){$('#musicStatus').textContent='Add a Jamendo Client ID to load its large music catalog.';return}
+ const btn=$('#loadMusic');btn.disabled=true;btn.textContent='LOADING…';$('#musicStatus').textContent='Loading tracks from several genres…';
+ const found=new Map();
+ try{
+  for(const genre of musicGenres){
+   const q=new URLSearchParams({client_id:clientId,format:'json',limit:'200',offset:'0',audioformat:'mp32',fuzzytags:genre,include:'licenses,musicinfo'});
+   const response=await fetch('https://api.jamendo.com/v3.0/tracks/?'+q.toString());
+   if(!response.ok)throw Error('Music catalog request failed');
+   const data=await response.json();
+   for(const t of (data.results||[])){
+    const license=(t.license_ccurl||'').toLowerCase();
+    const permitted=license.includes('/licenses/by/')||license.includes('/licenses/by-sa/')||license.includes('/publicdomain/zero/');
+    if(t.audio&&t.id&&permitted)found.set(String(t.id),{id:String(t.id),title:t.name||'Untitled',artist:t.artist_name||'Unknown artist',audio:t.audio,license:t.license_ccurl,cover:t.album_image||t.image||''});
+   }
+   $('#musicStatus').textContent='Collected '+found.size.toLocaleString()+' usable tracks…';
+  }
+  musicLibrary=[...found.values()];playedMusic.clear();refillMusicBag();
+  $('#musicStatus').textContent=musicLibrary.length.toLocaleString()+' tracks ready. Random shuffle is on; no repeats until the collection is used.';
+  musicSource='jamendo';notify('MUSIC LIBRARY READY: '+musicLibrary.length);
+ }catch(e){$('#musicStatus').textContent='Could not load the catalog. Check the Client ID and internet connection.';notify('Music catalog unavailable')}
+ finally{btn.disabled=false;btn.textContent='LOAD MUSIC COLLECTION'}
+}
+function playRandomTrack(){
+ if(musicSource!=='jamendo'||!musicLibrary.length)return false;
+ if(!musicBag.length)refillMusicBag();const t=musicBag.pop();if(!t)return false;
+ playedMusic.add(t.id);audio.src=t.audio;audio.loop=false;audio.play().then(()=>{$('#musicStatus').textContent='Now playing: '+t.title+' — '+t.artist+' · License: '+t.license}).catch(()=>notify('Tap NEXT to start audio'));
+ return true;
+}
+audio.addEventListener('ended',()=>{if(musicSource==='jamendo'&&running&&!paused)playRandomTrack()});
+$('#loadMusic').onclick=loadMusicCollection;$('#skipSong').onclick=()=>{if(musicSource==='jamendo'){playRandomTrack()}else if(audio.src){audio.currentTime=0;audio.play().catch(()=>{})}else notify('Load the music library first')};$('#music').onchange=e=>{const f=e.target.files?.[0];if(f){if(musicURL)URL.revokeObjectURL(musicURL);musicURL=URL.createObjectURL(f);audio.src=musicURL;musicSource='local';audio.loop=true;$('#musicStatus').textContent='Using your selected music file.'}};
 $('#soundToggle').onclick=()=>{soundOn=!soundOn;audio.muted=!soundOn;$('#soundToggle').textContent='SOUND: '+(soundOn?'ON':'OFF')};$('#lang').onclick=()=>{arabic=!arabic;$('#lang').textContent=arabic?'English / العربية':'العربية / EN';notify(arabic?'واجهة تجريبية':'Language toggle')};
-$('#start').onclick=async()=>{if(!scene)init3D();currentAnime=$('#mode').value==='random'?animeTitles[Math.floor(Math.random()*animeTitles.length)]:selected;$('#menu').classList.add('hide');running=true;paused=false;progress=0;lateral=0;velocity=0;score=0;lastSpawn=0;makeTrack();collectibles.forEach(o=>scene.remove(o.mesh));collectibles=[];obstacles.forEach(o=>scene.remove(o.mesh));obstacles=[];loadCharacters(currentAnime);if(audio.src&&soundOn){audio.currentTime=0;audio.play().catch(()=>notify('Tap again to start music'))}notify('RUN STARTED')};
+$('#start').onclick=async()=>{if(!scene)init3D();currentAnime=$('#mode').value==='random'?animeTitles[Math.floor(Math.random()*animeTitles.length)]:selected;$('#menu').classList.add('hide');running=true;paused=false;progress=0;lateral=0;velocity=0;score=0;lastSpawn=0;makeTrack();collectibles.forEach(o=>scene.remove(o.mesh));collectibles=[];obstacles.forEach(o=>scene.remove(o.mesh));obstacles=[];loadCharacters(currentAnime);if(soundOn){if(musicSource==='jamendo'&&musicLibrary.length){playRandomTrack()}else if(audio.src){audio.currentTime=0;audio.play().catch(()=>notify('Tap again to start music'))}}notify('RUN STARTED')};
 init3D();paused=true;
 </script>
 </body></html>
