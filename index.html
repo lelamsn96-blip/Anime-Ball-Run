@@ -60,6 +60,31 @@ audio.addEventListener('ended',()=>{if(musicSource==='public'&&running&&!paused)
 $('#skipSong').onclick=()=>{if(musicSource==='public')playRandomTrack();else notify('Music library is not ready yet')};
 $('#soundToggle').onclick=()=>{soundOn=!soundOn;audio.muted=!soundOn;$('#soundToggle').textContent='SOUND: '+(soundOn?'ON':'OFF')};$('#lang').onclick=()=>{arabic=!arabic;$('#lang').textContent=arabic?'English / العربية':'العربية / EN';notify(arabic?'واجهة تجريبية':'Language toggle')};
 $('#start').onclick=async()=>{if(!canvas)init2D();currentAnime=randomAnime();$('#menu').classList.add('hide');running=true;paused=false;progress=0;lateral=0;velocity=0;score=0;lastSpawn=0;makeTrack();collectibles=[];obstacles=[];loadRandomAnimeCharacter();if(soundOn){if(!musicLibrary.length)await loadMusicCollection();if(musicLibrary.length)playRandomTrack()}notify('RUN STARTED')};
+
+// Mobile controls: hold left/right to steer; pause and return-to-menu work on touch.
+function bindSteering(id,dir){
+ const el=$('#'+id);
+ el.style.touchAction='none';
+ const down=e=>{e.preventDefault();heldDirection=dir;try{el.setPointerCapture(e.pointerId)}catch(_){}};
+ const up=e=>{e.preventDefault();if(heldDirection===dir)heldDirection=0};
+ el.addEventListener('pointerdown',down);
+ ['pointerup','pointercancel','lostpointercapture','pointerleave'].forEach(ev=>el.addEventListener(ev,up));
+}
+bindSteering('left',-1);
+bindSteering('right',1);
+$('#pause').onclick=()=>{
+ if(!running)return;
+ paused=!paused;
+ $('#pause').textContent=paused?'▶ RESUME':'Ⅱ PAUSE';
+ if(paused)audio.pause();
+ else if(soundOn&&audio.src)audio.play().catch(()=>{});
+};
+$('#menuBtn').onclick=()=>{
+ paused=true;running=false;heldDirection=0;audio.pause();
+ $('#pause').textContent='Ⅱ PAUSE';
+ $('#menu').classList.remove('hide');
+};
+
 makeTrack();paused=true;
 </script>
 </body></html>
