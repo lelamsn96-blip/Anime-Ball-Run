@@ -40,24 +40,34 @@ This is a candidate provider, not an active integration. No API key, paid job, o
 
 - [x] Pre-processing architecture documented.
 - [x] Candidate revoicing workflow verified against provider documentation.
+- [x] Rights-cleared first test-song candidate identified.
+- [x] Official open-source SVC demo page identified.
 - [ ] Provider account and server-side API credentials configured.
-- [ ] Rights-cleared test track and original synthetic voice profile selected.
-- [ ] One sample conversion reviewed for emotion, timing, and quality.
+- [ ] Original synthetic singing-voice reference prepared.
+- [ ] One sample conversion completed and reviewed for emotion, timing, and quality.
 - [ ] Secure worker, cache, and storage implemented.
 - [ ] Gameplay connected only to completed cached audio.
 
 No paid generation or API request is triggered by this repository change.
 
-
 ## Open-source SVC candidates researched (2026-12-11)
 
 ### Primary candidate: SoulX-Singer-SVC
 - Official repository: https://github.com/Soul-AILab/SoulX-Singer
+- Official hosted demo: https://huggingface.co/spaces/Soul-AILab/SoulX-Singer
 - The project describes direct audio-to-audio singing voice conversion intended to preserve melody, rhythm, and lyrics without lyric/MIDI transcription.
+- The official README states that the hosted Space was updated to support SVC on 2026-03-16.
 - The repository includes an SVC inference script and a separate SVC WebUI entry point.
 - The repository states Apache-2.0 licensing for its code/model release.
-- Important limitation: its own setup requires Python dependencies and downloaded model/preprocessing weights. Its README describes preprocessing inputs (including vocal separation and F0); it is not a ready-made game API. A hosted demo is not proof of a stable production endpoint.
-- Best first open-source candidate for a controlled quality test, subject to confirming the model-weight license and actual hosted inference availability at test time.
+- Important limitation: its own setup requires Python dependencies and downloaded model/preprocessing weights. Its README describes preprocessing inputs (including vocal separation and F0); it is not a ready-made game API. Hosted Space availability and free compute are not guaranteed.
+- Best first open-source candidate for a controlled quality test, subject to confirming actual hosted inference availability at test time.
+
+### Rights-cleared first test-song candidate
+- Track: "Come Inside (pell)" by Madam Snowflake.
+- Source: https://ccmixter.org/files/snowflake/59563
+- The source page identifies it as a 3:28 vocal/pell recording, with downloadable vocal stems, and states Creative Commons Attribution 3.0 (CC BY 3.0).
+- Attribution is required. Check the current license page and include the creator/title/license credit in any distributed converted result. The license of this track does not grant rights to unrelated recordings.
+- This is a candidate source, not a completed conversion.
 
 ### Secondary candidate: Seed-VC
 - Official repository: https://github.com/Plachtaa/seed-vc
@@ -73,4 +83,4 @@ Use one rights-cleared short song excerpt and one original synthetic singing-voi
 4. Expressive dynamics and emotional phrasing retained rather than flattened.
 5. No severe artifacts, clipping, silence, or instrumental damage after mixing.
 
-Do not claim a model passes until an actual converted output has been listened to and checked. The current repository has not run either model and has no test audio or target voice reference attached.
+Do not claim a model passes until an actual converted output has been listened to and checked. The current repository has not run either model and has no converted test output attached.
