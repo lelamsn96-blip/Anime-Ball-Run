@@ -84,3 +84,9 @@ Use one rights-cleared short song excerpt and one original synthetic singing-voi
 5. No severe artifacts, clipping, silence, or instrumental damage after mixing.
 
 Do not claim a model passes until an actual converted output has been listened to and checked. The current repository has not run either model and has no converted test output attached.
+
+## Live availability check (2026-12-11)
+- Rechecked the official SoulX-Singer Hugging Face Space during this session: the public Space page currently reports **"Running on Zero"**. This means the page is not currently presenting a ready inference runtime; no conversion can be submitted or verified from that hosted demo at this time.
+- The official project README confirms that SoulX-Singer-SVC is audio-to-audio singing voice conversion and describes preserving melody, rhythm, and lyrics, but its self-host instructions require Python dependencies and pretrained model/preprocessing weights. It is not a drop-in browser API.
+- A separate third-party page describing a hosted Seed-VC singing converter was found, but its live upload/inference availability, privacy terms, retention policy, and licensing were not independently verified. It is therefore **not approved as a production dependency**.
+- This check did not upload audio, start a job, spend credits, or produce a converted track.
