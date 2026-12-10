@@ -47,3 +47,30 @@ This is a candidate provider, not an active integration. No API key, paid job, o
 - [ ] Gameplay connected only to completed cached audio.
 
 No paid generation or API request is triggered by this repository change.
+
+
+## Open-source SVC candidates researched (2026-12-11)
+
+### Primary candidate: SoulX-Singer-SVC
+- Official repository: https://github.com/Soul-AILab/SoulX-Singer
+- The project describes direct audio-to-audio singing voice conversion intended to preserve melody, rhythm, and lyrics without lyric/MIDI transcription.
+- The repository includes an SVC inference script and a separate SVC WebUI entry point.
+- The repository states Apache-2.0 licensing for its code/model release.
+- Important limitation: its own setup requires Python dependencies and downloaded model/preprocessing weights. Its README describes preprocessing inputs (including vocal separation and F0); it is not a ready-made game API. A hosted demo is not proof of a stable production endpoint.
+- Best first open-source candidate for a controlled quality test, subject to confirming the model-weight license and actual hosted inference availability at test time.
+
+### Secondary candidate: Seed-VC
+- Official repository: https://github.com/Plachtaa/seed-vc
+- It documents a zero-shot SVC mode using a reference voice sample and an F0-conditioned singing conversion path.
+- The upstream GitHub repository is archived/read-only (archived November 21, 2025) and uses GPL-3.0. This makes it a secondary research candidate rather than the preferred production dependency.
+- It requires a compute environment capable of running the model; the user's Android browser should not be expected to perform inference locally.
+
+### Test acceptance criteria
+Use one rights-cleared short song excerpt and one original synthetic singing-voice reference. Compare source and output for:
+1. Same lyric content and intelligibility.
+2. Melody and pitch contour retained.
+3. Timing, phrase boundaries, and duration retained.
+4. Expressive dynamics and emotional phrasing retained rather than flattened.
+5. No severe artifacts, clipping, silence, or instrumental damage after mixing.
+
+Do not claim a model passes until an actual converted output has been listened to and checked. The current repository has not run either model and has no test audio or target voice reference attached.
