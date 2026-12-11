@@ -476,9 +476,15 @@ async function renderSong(song) {
   return off.startRendering();
 }
 
-// Formant synthesiser for built-in songs: three original voices, chosen by the active character.
+// Formant synthesiser for built-in demo songs only. These are five original synthetic timbres, NOT AI-converted character or actor voices.
 const VOWELS = [[800, 1150], [400, 1700], [320, 2200], [450, 800], [330, 700]];
-const VOICES = [{name: 'Spark', shift: 12, formant: 1.18}, {name: 'Ember', shift: 0, formant: 1}, {name: 'Granite', shift: -12, formant: 0.84}];
+const VOICES = [
+  {name: 'Spark', shift: 12, formant: 1.18},
+  {name: 'Ember', shift: 5, formant: 1.08},
+  {name: 'Aurora', shift: 0, formant: 1},
+  {name: 'Granite', shift: -5, formant: 0.92},
+  {name: 'Orbit', shift: -12, formant: 0.84},
+];
 function sing(out, note, at, voice) {
   const ac = audioContext(), v = VOICES[voice];
   const osc = ac.createOscillator(), vibrato = ac.createOscillator(), depth = ac.createGain(), amp = ac.createGain();
