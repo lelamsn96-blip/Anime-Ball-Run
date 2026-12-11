@@ -434,6 +434,7 @@ addEventListener('resize', resize);
 resize();
 
 let state = 'menu', game = null, busy = false, visit = 0;
+const THEMES = [{bg:'#54a8d9',floor:'#f8fafc',wall:'#1e293b',rocks:false},{bg:'#21183e',floor:'#d8ccff',wall:'#120d25',rocks:true},{bg:'#123b3b',floor:'#b9f3dc',wall:'#092625',rocks:false},{bg:'#49233c',floor:'#ffd1e7',wall:'#271322',rocks:true},{bg:'#25304f',floor:'#c7dcff',wall:'#111a31',rocks:false},{bg:'#49351e',floor:'#ffe0a3',wall:'#291c0d',rocks:true}];
 
 function songTime() {
   const ac = audioContext();
@@ -494,13 +495,15 @@ function begin(song) {
     return src;
   });
   const pickups = [];
+  const themeRng = rng((Math.random() * 2 ** 32) >>> 0);
+  const themes = Array.from({length: Math.ceil(points.length / 8) + 1}, () => THEMES[Math.floor(themeRng() * THEMES.length)]);
   for (let i = 2; i < points.length - 2; i += 3) {
     const a = points[i], b = points[i + 1];
     pickups.push({x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, segment: i, who: (pickups.length + 1) % cast.length, taken: false});
   }
   game = {
     song, points, pickups, startAt, sources, gains, bus, run: newRun(), notes: times.map(x => ({t: x, done: false})),
-    segment: 0, lyric: 0, singer: 0, particles: [], rings: [], pop: null, shakeX: 0, shakeY: 0, squash: 0, grow: 0, impact: 0,
+    segment: 0, lyric: 0, singer: 0, particles: [], rings: [], pop: null, shakeX: 0, shakeY: 0, squash: 0, grow: 0, impact: 0, wallContact: false, themes,
     camX: W / 2, camY: H * 0.52, last: performance.now(), watch: settings.watch,
   };
   state = 'playing';
@@ -588,6 +591,13 @@ function update(dt) {
     g.shakeY = Math.sin(angle) * 7;
   }
   g.ball = pos;
+  if (pos.wallHit && !g.wallContact) {
+    g.wallContact = true;
+    spawn(pos.x, pos.y, '#fef08a', 18, 1.35, 1.05);
+    spawn(pos.x, pos.y, '#ffffff', 8, 1.1, 0.8);
+    g.rings.push({x:pos.x,y:pos.y,r:7,alpha:1,color:'#fef08a'});
+    g.shakeX = (Math.random()-0.5)*9; g.shakeY = (Math.random()-0.5)*9;
+  } else if (!pos.wallHit) g.wallContact = false;
 
   for (const p of g.pickups) {
     if (!p.taken && Math.hypot(pos.x - p.x, pos.y - p.y) < BALL + 26) {
@@ -634,7 +644,7 @@ function update(dt) {
   if (g.pop) { g.pop.life -= dt * 1.8; if (g.pop.life <= 0) g.pop = null; }
 }
 
-const isCave = segment => Math.floor(segment / 10) % 3 === 2;
+const themeAt = (g, segment) => g.themes[Math.max(0, Math.floor(segment / 8))] || g.themes[g.themes.length - 1];
 
 function portrait(c, x, y, radius, sx = 1, sy = 1, angle = 0) {
   ctx.save();
@@ -662,8 +672,8 @@ function portrait(c, x, y, radius, sx = 1, sy = 1, angle = 0) {
 
 function draw() {
   const g = game, from = Math.max(0, g.segment - 4), to = Math.min(g.points.length - 1, g.segment + 10);
-  const cave = isCave(g.segment);
-  ctx.fillStyle = cave ? '#2b2154' : '#54a8d9';
+  const theme = themeAt(g, g.segment);
+  ctx.fillStyle = theme.bg;
   ctx.fillRect(0, 0, W, H);
   ctx.save();
   ctx.translate(g.camX + g.shakeX, g.camY + g.shakeY);
@@ -674,9 +684,9 @@ function draw() {
     ctx.stroke();
   };
   // rocky walls in cave sections
-  ctx.fillStyle = '#17112f';
+  ctx.fillStyle = theme.wall;
   for (let i = from; i < to; i++) {
-    if (!isCave(i)) continue;
+    if (!themeAt(g, i).rocks) continue;
     const a = g.points[i], b = g.points[i + 1], len = Math.hypot(b.x - a.x, b.y - a.y), r = rng(i + 1);
     for (let d = 0; d < len; d += 30) {
       for (const side of [-1, 1]) {
@@ -689,10 +699,10 @@ function draw() {
   }
   ctx.lineCap = ctx.lineJoin = 'round';
   ctx.lineWidth = WIDTH + 10;
-  ctx.strokeStyle = '#1e293b';
+  ctx.strokeStyle = theme.wall;
   line();
   ctx.lineWidth = WIDTH;
-  ctx.strokeStyle = cave ? '#e9e4ff' : '#fff';
+  ctx.strokeStyle = theme.floor;
   line();
 
   for (const w of g.rings) {
