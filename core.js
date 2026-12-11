@@ -1,6 +1,6 @@
 // Pure game logic (no DOM), so `node tests/core.test.mjs` can check it.
 export const SPEED = 330;      // px/s: the reference moves 5.5 px per 60 fps frame
-export const WIDTH = 148;      // corridor width from the reference
+export const WIDTH = 210;      // corridor width from the reference
 export const BALL = 24;
 export const PICKUP = 11; // character pickups are visibly smaller than the player ball // seconds either side of the bounce
 
