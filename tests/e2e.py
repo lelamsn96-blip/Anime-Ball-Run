@@ -178,6 +178,24 @@ def run():
             check('watch mode plays without tapping or losing', state(page)['run']['miss'] == 0)
             page.screenshot(path=f'{SHOTS}/watch-small.png')
 
+        # Five converted voice mixes should be saved on-device after one selection.
+        if page.locator('#paused').is_visible():
+            page.locator('#paused [data-menu]').tap()
+        elif page.locator('#hud').is_visible():
+            page.locator('#pauseBtn').tap()
+            page.locator('#paused [data-menu]').tap()
+        voice_files = [
+            {'name': f'anime_ball_run_voice_{i}.wav', 'mimeType': 'audio/wav', 'buffer': clicks(seconds=12)}
+            for i in range(1, 6)
+        ]
+        page.locator('#convertedFiles').set_input_files(voice_files)
+        page.wait_for_function("() => document.querySelector('#trackStatus').textContent.includes('حفظها بهذا الجهاز')", timeout=60000)
+        page.reload(); page.wait_for_function('() => window.abr')
+        page.locator('#startBtn').tap()
+        page.wait_for_function("() => abr().state === 'playing'", timeout=90000)
+        check('five converted voices restore from device cache without re-upload', state(page)['kind'] == 'converted', state(page)['kind'])
+        page.screenshot(path=f'{SHOTS}/cached-voices.png')
+
         expected = ('Failed to load resource',)
         bad = [e for e in errors if not e.startswith(expected)]
         check('no JavaScript errors', not bad, '; '.join(bad[:5]))
