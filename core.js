@@ -108,7 +108,11 @@ export function buildPath(times, random) {
       if (!choice || clear > choice.clear) choice = {x,y,h,side,clear};
     }
     angle = choice.h; turnSide = choice.side;
-    points.push({x:choice.x,y:choice.y,t:times[i],drift:(random()*2-1)*(WIDTH/2+14)});
+    // Every section deliberately reaches one side rail, then rebounds toward the centre.
+    // A small safety margin makes wall contact visible on every turn, not only by chance.
+    const wallReach = WIDTH/2-BALL-2 + 12 + random()*14;
+    const drift = (random()<0.5?-1:1)*wallReach;
+    points.push({x:choice.x,y:choice.y,t:times[i],drift});
   }
   return points;
 }
@@ -122,7 +126,15 @@ export function ballAt(points, t, hint = 0) {
   const dx=b.x-a.x, dy=b.y-a.y, len=Math.hypot(dx,dy)||1;
   const rawSide=b.drift*Math.sin(Math.PI*u), limit=WIDTH/2-BALL-2;
   const wallHit=Math.abs(rawSide)>=limit, side=Math.max(-limit,Math.min(limit,rawSide));
-  return {x:a.x+dx*u-(dy/len)*side,y:a.y+dy*u+(dx/len)*side,angle:Math.atan2(dy,dx),segment:i,wallHit};
+  return {
+    x:a.x+dx*u-(dy/len)*side,
+    y:a.y+dy*u+(dx/len)*side,
+    angle:Math.atan2(dy,dx),
+    segment:i,
+    wallHit,
+    wallSide:Math.sign(rawSide),
+    wallPressure:Math.min(1, Math.max(0, (Math.abs(rawSide)-limit+8)/8)),
+  };
 }
 
 export function newRun() {
