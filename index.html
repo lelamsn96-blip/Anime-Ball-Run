@@ -155,8 +155,8 @@ const store = {
 const settings = {watch: false, voice: true, sfx: true, online: true, offset: 0, lang: 'en', ...store.get('settings', {})};
 
 const TEXT = {
-  en: {tagline: 'Tap when the ball hits the wall. Five random stars take turns on the mic.', play: 'Start ▶', loading: 'Preparing song…', reroll: '🎲 New cast', scores: 'High scores', settings: 'Settings', done: 'Done', watch: 'Watch mode (no tapping)', voice: 'Character voice', sfx: 'Sound effects', online: 'Online Creative Commons music', offset: 'Tap timing offset', paused: 'Paused', resume: 'Resume', restart: 'Restart', menu: 'Menu', combo: 'MAX COMBO', accuracy: 'ACCURACY', best: 'BEST', over: 'Game over', clear: 'Track clear!', next: 'Next track', retry: 'Try again', empty: 'No scores yet.', synth: 'Synth voice (not AI conversion)', original: 'Original recording, not converted', converted: 'AI-converted singing: ', fallback: 'That track could not load, playing a built-in song', chars: 'anime franchises', songs: 'built-in songs are unlimited'},
-  ar: {tagline: 'اضغط عندما تصطدم الكرة بالجدار. خمس شخصيات عشوائية تتناوب على الغناء.', play: 'ابدأ ▶', loading: 'جارٍ تجهيز الأغنية…', reroll: '🎲 شخصيات جديدة', scores: 'أفضل النتائج', settings: 'الإعدادات', done: 'تم', watch: 'وضع المشاهدة (بدون ضغط)', voice: 'صوت الشخصية', sfx: 'المؤثرات الصوتية', online: 'موسيقى المشاع الإبداعي من الإنترنت', offset: 'ضبط توقيت الضغط', paused: 'متوقف مؤقتاً', resume: 'متابعة', restart: 'إعادة', menu: 'القائمة', combo: 'أطول سلسلة', accuracy: 'الدقة', best: 'الأفضل', over: 'انتهت اللعبة', clear: 'أنهيت الأغنية!', next: 'الأغنية التالية', retry: 'حاول مجدداً', empty: 'لا توجد نتائج بعد.', synth: 'صوت اصطناعي (ليس تحويلاً بالذكاء الاصطناعي)', original: 'التسجيل الأصلي بدون تحويل', converted: 'غناء محوَّل بالذكاء الاصطناعي: ', fallback: 'تعذر تحميل الأغنية، نشغّل أغنية مدمجة', chars: 'سلسلة أنمي', songs: 'أغانٍ مدمجة بلا حدود'},
+  en: {tagline: 'Tap when the ball hits the wall. Five random stars take turns on the mic.', play: 'Start ▶', loading: 'Preparing song…', reroll: '🎲 New cast', scores: 'High scores', settings: 'Settings', done: 'Done', watch: 'Watch mode (no tapping)', voice: 'Character voice', sfx: 'Sound effects', online: 'Online music search disabled', offset: 'Tap timing offset', paused: 'Paused', resume: 'Resume', restart: 'Restart', menu: 'Menu', combo: 'MAX COMBO', accuracy: 'ACCURACY', best: 'BEST', over: 'Game over', clear: 'Track clear!', next: 'Next track', retry: 'Try again', empty: 'No scores yet.', synth: 'Synth voice (not AI conversion)', original: 'Original recording, not converted', converted: 'AI-converted singing: ', fallback: 'That track could not load, playing a built-in song', chars: 'anime franchises', songs: 'upload your own songs'},
+  ar: {tagline: 'اضغط عندما تصطدم الكرة بالجدار. خمس شخصيات عشوائية تتناوب على الغناء.', play: 'ابدأ ▶', loading: 'جارٍ تجهيز الأغنية…', reroll: '🎲 شخصيات جديدة', scores: 'أفضل النتائج', settings: 'الإعدادات', done: 'تم', watch: 'وضع المشاهدة (بدون ضغط)', voice: 'صوت الشخصية', sfx: 'المؤثرات الصوتية', online: 'البحث عن الموسيقى متوقف', offset: 'ضبط توقيت الضغط', paused: 'متوقف مؤقتاً', resume: 'متابعة', restart: 'إعادة', menu: 'القائمة', combo: 'أطول سلسلة', accuracy: 'الدقة', best: 'الأفضل', over: 'انتهت اللعبة', clear: 'أنهيت الأغنية!', next: 'الأغنية التالية', retry: 'حاول مجدداً', empty: 'لا توجد نتائج بعد.', synth: 'صوت اصطناعي (ليس تحويلاً بالذكاء الاصطناعي)', original: 'التسجيل الأصلي بدون تحويل', converted: 'غناء محوَّل بالذكاء الاصطناعي: ', fallback: 'تعذر تحميل الأغنية، نشغّل أغنية مدمجة', chars: 'سلسلة أنمي', songs: 'ارفع أغانيك من هاتفك'},
 };
 const t = key => TEXT[settings.lang][key];
 
@@ -406,31 +406,14 @@ async function chooseAudioUrl() {
 }
 
 async function loadLibrary() {
-  try {
-    converted = (await getJson('assets/songs/manifest.json')).songs.filter(s => s.status === 'converted');
-  } catch { converted = []; }
-  showLibraryInfo();
-  if (!settings.online) return;
-  const plain = html => new DOMParser().parseFromString(html || '', 'text/html').body.textContent.trim();
-  const found = await Promise.allSettled(['Josh Woodward', 'Kevin MacLeod'].map(artist =>
-    getJson('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=50&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&gsrsearch=' + encodeURIComponent(`filetype:audio "${artist}"`))
-      .then(json => Object.values(json.query?.pages || {}).map(page => {
-        const info = page.imageinfo?.[0], meta = info?.extmetadata || {};
-        return info && {
-          id: 'commons:' + page.pageid, url: info.url, size: info.size, duration: info.duration, page: info.descriptionurl,
-          title: page.title.replace(/^File:|\.\w+$/g, ''), artist: plain(meta.Artist?.value) || artist,
-          license: meta.LicenseShortName?.value || '',
-        };
-      }))));
-  online = found.flatMap(r => (r.status === 'fulfilled' ? r.value : [])).filter(s =>
-    s && /^(cc0|public domain|cc by(-sa)? )/i.test(s.license) && !/no vocals|instrumental version/i.test(s.title) &&
-    s.size < 16e6 && !(s.duration < 60 || s.duration > 420));
+  // This build does not search or select stock songs: players choose their own audio.
+  converted = [];
+  online = [];
   showLibraryInfo();
 }
 
 function showLibraryInfo() {
-  const extra = [online.length && `${online.length} CC tracks`, converted.length && `${converted.length} AI-converted`].filter(Boolean).join(' · ');
-  $('#libInfo').textContent = `${FRANCHISES.length} ${t('chars')} · ${t('songs')}${extra ? ' · ' + extra : ''}`;
+  $('#libInfo').textContent = `${FRANCHISES.length} ${t('chars')} · ${t('songs')}`;
 }
 
 async function download(url) {
@@ -465,22 +448,10 @@ async function builtIn() {
 }
 
 async function prepareTrack() {
+  // Uploaded or directly linked personal audio always takes priority. Without one,
+  // use an explicitly generated demo rather than silently substituting a stock song.
   if (selectedTrack) return selectedTrack;
-  const roll = Math.random();
-  const list = converted.length && roll < 0.4 ? converted : settings.online && online.length && roll < 0.75 ? online : null;
-  if (!list) return builtIn();
-  const meta = pickFresh(list, recentTracks, s => s.id, 40);
-  store.set('recentTracks', recentTracks);
-  try {
-    const kind = meta.voices ? 'converted' : 'original';
-    const buffers = await Promise.all(kind === 'converted' ? meta.voices.map(v => decodeMono(v.url)) : [decodeMono(meta.url)]);
-    const beats = detectBeats(buffers[0].getChannelData(0), buffers[0].sampleRate);
-    return {...meta, kind, buffers, beats, duration: buffers[0].duration};
-  } catch (error) {
-    console.warn('Track failed:', meta.id, error.message);
-    toast(t('fallback'));
-    return builtIn();
-  }
+  return builtIn();
 }
 
 let upcoming = null;
