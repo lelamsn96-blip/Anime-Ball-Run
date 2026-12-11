@@ -657,7 +657,8 @@ function begin(song) {
   const themes = Array.from({length: Math.ceil(points.length / 8) + 1}, () => THEMES[Math.floor(themeRng() * THEMES.length)]);
   for (let i = 2; i < points.length - 2; i += 3) {
     const a = points[i], b = points[i + 1];
-    pickups.push({x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, segment: i, who: (pickups.length + 1) % cast.length, taken: false});
+    const mid = ballAt(points, (a.t + b.t) / 2);
+    pickups.push({x: mid.x, y: mid.y, segment: i, who: (pickups.length + 1) % cast.length, taken: false});
   }
   game = {
     song, points, pickups, startAt, sources, gains, bus, run: newRun(), notes: times.map(x => ({t: x, done: false})),
