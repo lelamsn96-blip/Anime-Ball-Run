@@ -144,7 +144,7 @@ ol{text-align:start;font-size:13px;padding-inline-start:22px}
 </div>
 
 <script type="module">
-import {SPEED, WIDTH, BALL, rng, pickFresh, detectBeats, cornerTimes, buildPath, ballAt, newRun, apply, judgeTap, expire, accuracy, makeSong} from './core.js';
+import {SPEED, WIDTH, BALL, PICKUP, rng, pickFresh, detectBeats, cornerTimes, buildPath, ballAt, newRun, apply, judgeTap, expire, accuracy, makeSong} from './core.js';
 import {FRANCHISES, ROSTER, GUEST_ROSTER, GUEST_URL, addGuestImages, ANILIST, CAST_QUERY, castFrom} from './data.js';
 
 const $ = s => document.querySelector(s);
@@ -177,7 +177,7 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 /* ───────────── characters ───────────── */
 const casts = store.get('casts', {});          // franchise -> [{name, series, img}]
-const recentChars = store.get('recentChars', []);
+const recentChars = Array.isArray(store.get('recentChars', [])) ? store.get('recentChars', []) : [];
 let loadingCasts = false;
 
 async function loadCasts(count) {
@@ -239,7 +239,7 @@ function rollCast() {
     const guests = GUEST_ROSTER.filter(g => g.img);
     const pool = !loaded.length ? ROSTER : guests.length && Math.random() < 0.15 ? guests : loaded[Math.floor(Math.random() * loaded.length)];
     const c = pickFresh(pool, recentChars, charKey, 120);
-    if (!taken.has(c.name)) {
+    if (c && !taken.has(c.name)) {
       taken.add(c.name);
       const character = makeCharacter(c);
       character.voice = chosen.length; // each of the five collected characters maps to its own voice slot
@@ -265,6 +265,26 @@ let audio;
 function audioContext() {
   if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)({latencyHint: 'interactive'});
   return audio;
+}
+
+function playWallEcho() {
+  if (!audio || audio.state !== 'running') return;
+  const ac = audio, now = ac.currentTime;
+  const osc = ac.createOscillator(), envelope = ac.createGain();
+  const low = ac.createBiquadFilter(), delay = ac.createDelay(.3), echo = ac.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(118, now);
+  osc.frequency.exponentialRampToValueAtTime(72, now + .095);
+  low.type = 'lowpass'; low.frequency.value = 620;
+  envelope.gain.setValueAtTime(.0001, now);
+  envelope.gain.linearRampToValueAtTime(.13, now + .008);
+  envelope.gain.exponentialRampToValueAtTime(.0001, now + .13);
+  delay.delayTime.value = .115;
+  echo.gain.value = .13;
+  osc.connect(envelope).connect(low);
+  low.connect(ac.destination);
+  low.connect(delay).connect(echo).connect(ac.destination);
+  osc.start(now); osc.stop(now + .15);
 }
 
 const midiHz = m => 440 * 2 ** ((m - 69) / 12);
@@ -732,6 +752,7 @@ function update(dt) {
   g.ball = pos;
   if (pos.wallHit && !g.wallContact) {
     g.wallContact = true;
+    playWallEcho();
     // A clear impact response at the actual side-rail contact point.
     spawn(pos.x, pos.y, '#fef08a', 22, 1.55, 1.15);
     spawn(pos.x, pos.y, '#ffffff', 10, 1.25, 0.9);
@@ -743,7 +764,7 @@ function update(dt) {
   } else if (!pos.wallHit) g.wallContact = false;
 
   for (const p of g.pickups) {
-    if (!p.taken && Math.hypot(pos.x - p.x, pos.y - p.y) < BALL + 26) {
+    if (!p.taken && Math.hypot(pos.x - p.x, pos.y - p.y) < BALL + PICKUP + 2) {
       p.taken = true;
       g.grow = 1;
       setSinger(p.who);
@@ -925,7 +946,10 @@ function draw() {
     ctx.save();
     ctx.shadowColor = cast[p.who].color;
     ctx.shadowBlur = 14;
-    portrait(cast[p.who], q.x, q.y, 18 + Math.sin(pulse + p.segment) * 2);
+    ctx.globalAlpha = .92;
+    ctx.beginPath(); ctx.arc(q.x, q.y, PICKUP + 4, 0, Math.PI * 2);
+    ctx.strokeStyle = cast[p.who].color; ctx.lineWidth = 1.8; ctx.stroke();
+    portrait(cast[p.who], q.x, q.y, PICKUP + Math.sin(pulse + p.segment) * 1.1);
     ctx.restore();
   }
   for (const p of g.particles) {
