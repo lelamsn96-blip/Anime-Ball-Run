@@ -129,7 +129,7 @@ ol{text-align:start;font-size:13px;padding-inline-start:22px}
 
 <script type="module">
 import {SPEED, WIDTH, BALL, rng, pickFresh, detectBeats, cornerTimes, buildPath, ballAt, newRun, apply, judgeTap, expire, accuracy, makeSong} from './core.js';
-import {FRANCHISES, ROSTER, GUEST_ROSTER} from './data.js';
+import {FRANCHISES, ROSTER, GUEST_ROSTER, GUEST_URL, addGuestImages, ANILIST, CAST_QUERY, castFrom} from './data.js';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -139,8 +139,8 @@ const store = {
 const settings = {watch: false, voice: true, sfx: true, online: true, offset: 0, lang: 'en', ...store.get('settings', {})};
 
 const TEXT = {
-  en: {tagline: 'Tap when the ball hits the wall. Five random stars take turns on the mic.', play: 'Start ▶', loading: 'Preparing song…', reroll: '🎲 New cast', scores: 'High scores', settings: 'Settings', done: 'Done', watch: 'Watch mode (no tapping)', voice: 'Character voice', sfx: 'Sound effects', online: 'Online Creative Commons music', offset: 'Tap timing offset', paused: 'Paused', resume: 'Resume', restart: 'Restart', menu: 'Menu', combo: 'MAX COMBO', accuracy: 'ACCURACY', best: 'BEST', over: 'Game over', clear: 'Track clear!', next: 'Next track', retry: 'Try again', empty: 'No scores yet.', synth: 'Synth voice (not AI conversion)', original: 'Original vocals, not converted', converted: 'AI-converted singing: ', fallback: 'That track could not load, playing a built-in song', chars: 'anime franchises', songs: 'built-in songs are unlimited'},
-  ar: {tagline: 'اضغط عندما تصطدم الكرة بالجدار. خمس شخصيات عشوائية تتناوب على الغناء.', play: 'ابدأ ▶', loading: 'جارٍ تجهيز الأغنية…', reroll: '🎲 شخصيات جديدة', scores: 'أفضل النتائج', settings: 'الإعدادات', done: 'تم', watch: 'وضع المشاهدة (بدون ضغط)', voice: 'صوت الشخصية', sfx: 'المؤثرات الصوتية', online: 'موسيقى المشاع الإبداعي من الإنترنت', offset: 'ضبط توقيت الضغط', paused: 'متوقف مؤقتاً', resume: 'متابعة', restart: 'إعادة', menu: 'القائمة', combo: 'أطول سلسلة', accuracy: 'الدقة', best: 'الأفضل', over: 'انتهت اللعبة', clear: 'أنهيت الأغنية!', next: 'الأغنية التالية', retry: 'حاول مجدداً', empty: 'لا توجد نتائج بعد.', synth: 'صوت اصطناعي (ليس تحويلاً بالذكاء الاصطناعي)', original: 'الغناء الأصلي بدون تحويل', converted: 'غناء محوَّل بالذكاء الاصطناعي: ', fallback: 'تعذر تحميل الأغنية، نشغّل أغنية مدمجة', chars: 'سلسلة أنمي', songs: 'أغانٍ مدمجة بلا حدود'},
+  en: {tagline: 'Tap when the ball hits the wall. Five random stars take turns on the mic.', play: 'Start ▶', loading: 'Preparing song…', reroll: '🎲 New cast', scores: 'High scores', settings: 'Settings', done: 'Done', watch: 'Watch mode (no tapping)', voice: 'Character voice', sfx: 'Sound effects', online: 'Online Creative Commons music', offset: 'Tap timing offset', paused: 'Paused', resume: 'Resume', restart: 'Restart', menu: 'Menu', combo: 'MAX COMBO', accuracy: 'ACCURACY', best: 'BEST', over: 'Game over', clear: 'Track clear!', next: 'Next track', retry: 'Try again', empty: 'No scores yet.', synth: 'Synth voice (not AI conversion)', original: 'Original recording, not converted', converted: 'AI-converted singing: ', fallback: 'That track could not load, playing a built-in song', chars: 'anime franchises', songs: 'built-in songs are unlimited'},
+  ar: {tagline: 'اضغط عندما تصطدم الكرة بالجدار. خمس شخصيات عشوائية تتناوب على الغناء.', play: 'ابدأ ▶', loading: 'جارٍ تجهيز الأغنية…', reroll: '🎲 شخصيات جديدة', scores: 'أفضل النتائج', settings: 'الإعدادات', done: 'تم', watch: 'وضع المشاهدة (بدون ضغط)', voice: 'صوت الشخصية', sfx: 'المؤثرات الصوتية', online: 'موسيقى المشاع الإبداعي من الإنترنت', offset: 'ضبط توقيت الضغط', paused: 'متوقف مؤقتاً', resume: 'متابعة', restart: 'إعادة', menu: 'القائمة', combo: 'أطول سلسلة', accuracy: 'الدقة', best: 'الأفضل', over: 'انتهت اللعبة', clear: 'أنهيت الأغنية!', next: 'الأغنية التالية', retry: 'حاول مجدداً', empty: 'لا توجد نتائج بعد.', synth: 'صوت اصطناعي (ليس تحويلاً بالذكاء الاصطناعي)', original: 'التسجيل الأصلي بدون تحويل', converted: 'غناء محوَّل بالذكاء الاصطناعي: ', fallback: 'تعذر تحميل الأغنية، نشغّل أغنية مدمجة', chars: 'سلسلة أنمي', songs: 'أغانٍ مدمجة بلا حدود'},
 };
 const t = key => TEXT[settings.lang][key];
 
@@ -152,8 +152,8 @@ function toast(message) {
   toastTimer = setTimeout(() => ($('#toast').style.opacity = 0), 2600);
 }
 
-async function getJson(url) {
-  const response = await fetch(url, {signal: AbortSignal.timeout(9000)});
+async function getJson(url, options) {
+  const response = await fetch(url, {...options, signal: AbortSignal.timeout(9000)});
   if (!response.ok) throw Object.assign(new Error('HTTP ' + response.status), {status: response.status});
   return response.json();
 }
@@ -170,28 +170,16 @@ async function loadCasts(count) {
   const missing = FRANCHISES.filter(f => !casts[f]).sort(() => Math.random() - 0.5).slice(0, count);
   for (const franchise of missing) {
     try {
-      const found = (await getJson('https://api.jikan.moe/v4/anime?limit=1&q=' + encodeURIComponent(franchise))).data?.[0];
-      if (!found) continue;
-      await sleep(1100); // Jikan rate limit
-      const list = (await getJson(`https://api.jikan.moe/v4/anime/${found.mal_id}/characters`)).data || [];
-      const cast = list
-        .sort((a, b) => (b.favorites || 0) - (a.favorites || 0))
-        .slice(0, 30)
-        .map(({character: c}) => ({
-          name: c.name.split(', ').reverse().join(' '),
-          series: found.title_english || found.title, // label comes from the same record as the portraits
-          img: c.images?.webp?.image_url || c.images?.jpg?.image_url,
-        }))
-        .filter(c => c.img && !c.img.includes('questionmark'));
-      if (!cast.length) continue;
+      const found = castFrom(await getJson(ANILIST, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({query: CAST_QUERY, variables: {s: franchise}})}));
+      if (!found.length) continue;
       const first = !Object.keys(casts).length;
-      casts[franchise] = cast;
+      casts[franchise] = found;
       store.set('casts', casts);
       if (first && state === 'menu' && !busy) rollCast(); // swap name badges for real portraits
-      await sleep(1100);
+      await sleep(1500); // stay well inside the AniList rate limit
     } catch (error) {
-      if (error.status !== 429) break; // offline or service down: stop asking, built-in names still work
-      await sleep(5000);
+      if (error.status === 404) continue; // no such title
+      break; // offline or rate limited: built-in names still work
     }
   }
   loadingCasts = false;
@@ -232,7 +220,8 @@ function rollCast() {
   const taken = new Set();
   for (let tries = 0; chosen.length < 5 && tries < 50; tries++) {
     // once portraits are available, skip the built-in names that have none
-    const pool = !loaded.length ? ROSTER : Math.random() < 0.85 ? loaded[Math.floor(Math.random() * loaded.length)] : GUEST_ROSTER;
+    const guests = GUEST_ROSTER.filter(g => g.img);
+    const pool = !loaded.length ? ROSTER : guests.length && Math.random() < 0.15 ? guests : loaded[Math.floor(Math.random() * loaded.length)];
     const c = pickFresh(pool, recentChars, charKey, 120);
     if (!taken.has(c.name)) { taken.add(c.name); chosen.push(makeCharacter(c)); }
   }
@@ -889,6 +878,7 @@ $('#setLang').onchange = e => { settings.lang = e.target.value; store.set('setti
 applyLanguage();
 rollCast();
 loadLibrary();
+getJson(GUEST_URL).then(addGuestImages).catch(() => {}); // guests keep name badges if this fails
 loadCasts(4);
 
 // Read-only view for the automated browser test.

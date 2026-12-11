@@ -11,7 +11,7 @@ A top-down anime rhythm game for phone browsers: a portrait ball runs a winding 
 - If taps feel early or late on your phone, adjust "Tap timing offset".
 
 ## Where things come from
-- **Characters:** casts of 100 anime franchises from the [Jikan](https://jikan.moe) API, cached on the device, plus a built-in list that shows name badges when no portrait is available. Portraits belong to their rights holders and are linked, not stored here. This is a fan project: get permission before any commercial release.
+- **Characters:** casts of 100 anime franchises from the [AniList](https://anilist.co) API (non-commercial use), cached on the device, guest characters via the Wikipedia API, plus a built-in list that shows name badges when no portrait is available. Portraits belong to their rights holders and are linked, not stored here. This is a fan project: get permission before any commercial release.
 - **Music:** original songs generated in the browser, Creative Commons / public-domain tracks found on Wikimedia Commons (credited on screen), and converted tracks listed in `assets/songs/manifest.json`.
 - **Voices:** see `AUDIO_PIPELINE.md`. Built-in songs use a synthesiser, which the screen says is not AI conversion. No actor's or celebrity's voice is used.
 

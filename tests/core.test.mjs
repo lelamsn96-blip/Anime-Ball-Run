@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
 import {SPEED, WIDTH, BALL, rng, pickFresh, detectBeats, cornerTimes, buildPath, ballAt, newRun, apply, judgeTap, expire, makeSong} from '../core.js';
-import {ROSTER, FRANCHISES} from '../data.js';
+import {ROSTER, FRANCHISES, GUEST_ROSTER, addGuestImages, castFrom} from '../data.js';
 
 // beat detection on click tracks of known tempo
 for (const bpm of [90, 120, 150]) {
@@ -68,4 +68,7 @@ for (let i = 0; i < 500; i++) { const x = pickFresh([1, 2, 3, 4], recent); asser
 assert.ok(FRANCHISES.length >= 100 && new Set(FRANCHISES).size === FRANCHISES.length);
 assert.ok(ROSTER.length >= 90 && new Set(ROSTER.map(c => c.name)).size === ROSTER.length);
 for (const c of ROSTER) if (c.clip) assert.ok(existsSync(new URL(`../assets/voices/${c.clip}.wav`, import.meta.url)), c.clip);
+addGuestImages({query: {pages: {1: {title: 'Mario', thumbnail: {source: 'm.png'}}, 2: {title: 'Shrek', thumbnail: {source: 's.png'}}}, redirects: [{from: 'Shrek (character)', to: 'Shrek'}]}});
+assert.deepEqual(GUEST_ROSTER.filter(g => g.img).map(g => g.img), ['m.png', 's.png']);
+assert.deepEqual(castFrom({data: null}), []);
 console.log(`core tests passed (${FRANCHISES.length} franchises, ${ROSTER.length} built-in characters)`);

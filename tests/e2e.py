@@ -56,17 +56,15 @@ def run():
         page.on('console', lambda m: m.type == 'error' and errors.append(m.text))
         page.on('requestfailed', lambda r: failed.append(r.url))
         page.on('response', lambda r: r.status >= 400 and failed.append(f'{r.status} {r.url}'))
-        mode = {'jikan': 'ok'}
+        mode = {'anilist': 'ok'}
         if not LIVE:
             def external(route):
                 u = route.request.url
-                if 'api.jikan.moe' in u:
-                    if mode['jikan'] == 'down': return route.fulfill(status=503, body='')
-                    if '/characters' in u:
-                        data = [{'favorites': i, 'character': {'name': f'Hero{i}, Test', 'images': {'jpg': {'image_url': f'https://cdn.myanimelist.net/missing{i}.jpg'}}}} for i in range(8)]
-                    else:
-                        data = [{'mal_id': 1, 'title': 'Test Series'}]
-                    return route.fulfill(json={'data': data}, headers={'access-control-allow-origin': '*'})
+                if 'graphql.anilist.co' in u:
+                    cors = {'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type'}
+                    if mode['anilist'] == 'down': return route.fulfill(status=503, body='', headers=cors)
+                    nodes = [{'name': {'full': f'Test Hero{i}'}, 'image': {'large': f'https://s4.anilist.co/missing{i}.jpg'}} for i in range(8)]
+                    return route.fulfill(json={'data': {'Media': {'title': {'english': 'Test Series'}, 'characters': {'nodes': nodes}}}}, headers=cors)
                 if 'commons.wikimedia.org' in u:
                     return route.fulfill(json={'query': {'pages': {}}}, headers={'access-control-allow-origin': '*'})
                 return route.fulfill(status=404, body='')  # every portrait link is broken
@@ -78,6 +76,9 @@ def run():
         page.wait_for_timeout(4000)
         series = page.locator('#cast small').all_inner_texts()
         if not LIVE: check('first visit swaps in service portraits once they load', 'Test Series' in series, f'{series}')
+        if LIVE:
+            real = page.evaluate("() => [...document.querySelectorAll('#cast img')].filter(i => i.src.startsWith('http') && i.naturalWidth > 0).length")
+            check('real portraits load on the live site', real >= 3, f'{real} of 5: {series}')
         page.screenshot(path=f'{SHOTS}/menu.png')
 
         page.locator('#startBtn').tap()
@@ -161,7 +162,7 @@ def run():
             context.unroute(url + 'assets/songs/manifest.json')
 
             # character service down, Arabic, watch mode, small phone
-            mode['jikan'] = 'down'
+            mode['anilist'] = 'down'
             page.set_viewport_size({'width': 320, 'height': 568})
             page.evaluate('() => localStorage.clear()')
             page.reload(); page.wait_for_function('() => window.abr')
