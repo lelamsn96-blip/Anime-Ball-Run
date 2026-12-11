@@ -364,7 +364,7 @@ function renderCast() {
 }
 const englishVoiceCreditCache = new Map();
 function normalizeCreditName(value) {
-  return String(value || '').normalize('NFKC').toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, '');
+  return String(value || '').normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 }
 async function fetchEnglishVoiceActors(series) {
   if (!englishVoiceCreditCache.has(series)) {
