@@ -6,12 +6,10 @@ A top-down anime rhythm game for phone browsers: a portrait ball runs a winding 
 
 ## Your own music
 
-- Choose an MP3/WAV/M4A/OGG file from your Android phone, or paste a direct audio-file URL that allows browser CORS access. The original file is decoded locally in the browser.
-- **Android cloud conversion:** open the [Android Google Colab notebook](https://colab.research.google.com/github/lelamsn96-blip/Anime-Ball-Run/blob/main/tools/Anime_Ball_Run_Android_Colab.ipynb) from your phone. The cloud GPU separates the song, converts the vocal stem into five supplied reference voices with Seed-VC, and remixes each voice over the same instrumental.
-- Upload one song plus five clean short reference clips named `voice1` through `voice5`. Use only voices you have permission to use; public English dub credits do not grant permission to reproduce a performer's voice. Results are not guaranteed to sound identical to the references.
-- Free Colab GPU access is not guaranteed, and the notebook has not yet been verified in a live GPU session. Download and extract its ZIP, then choose the five `anime_ball_run_voice_1.mp3` through `anime_ball_run_voice_5.mp3` files together in the game's **Import five converted tracks** picker. The game caches them locally in that browser/device.
-- The older [Kaggle synthetic-reference notebook](tools/Anime_Ball_Run_Five_Voice_Colab.ipynb) remains available for testing the pipeline without uploading voice references.
-- Use only songs you have rights to process. The notebook runs in a temporary Kaggle runtime; files are not uploaded to this repository by the notebook.
+- Choose an MP3/WAV/M4A/OGG file from your Android phone, or paste a direct audio-file URL that allows browser CORS access. The original file is decoded locally in the browser and played unchanged.
+- **AI character singing:** the five-character singing conversion is not connected yet. The game does not currently turn songs into character voices. The previous Colab/reference-clip workflow has been removed from the game interface because it did not provide the automatic character-voice experience requested.
+- A future provider must explicitly permit API integration, singing voice conversion, and the relevant character/voice-model use. Provider credentials must stay on a server, never in the public browser code. The planned interface is documented in [VOICE_PROVIDER_CONTRACT.md](VOICE_PROVIDER_CONTRACT.md).
+- Use only songs you have rights to process.
 
 ## How it plays
 - The ball moves by itself along a winding top-down corridor. Tap (or press Space) at wall contacts: Perfect ±70 ms, Good ±140 ms, otherwise Miss. Misses affect score/combo only; the song always continues to the end.
