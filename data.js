@@ -52,13 +52,13 @@ export function addGuestImages(json) {
 
 // Anime franchises, one request each: title and portraits come from the same record.
 export const ANILIST = 'https://graphql.anilist.co';
-export const CAST_QUERY = 'query($s:String){Media(search:$s,type:ANIME,sort:SEARCH_MATCH){title{english romaji}characters(sort:[FAVOURITES_DESC],perPage:25){nodes{name{full}image{large}}}}}';
+export const CAST_QUERY = 'query($s:String){Media(search:$s,type:ANIME,sort:SEARCH_MATCH){title{english romaji}characters(sort:[FAVOURITES_DESC],perPage:15){nodes{name{full}image{large}}}}}';
 export function castFrom(json) {
   const media = json.data?.Media;
   const series = media?.title.english || media?.title.romaji;
   return (media?.characters.nodes || [])
     .map(c => ({name: c.name.full, series, img: c.image?.large}))
-    .filter(c => c.name && c.img && !c.img.endsWith('default.jpg'));
+    .filter(c => c.name && c.name !== 'Narrator' && c.img && !c.img.endsWith('default.jpg'));
 }
 
 // Reference clips that also belong to anime names above.

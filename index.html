@@ -172,10 +172,10 @@ async function loadCasts(count) {
     try {
       const found = castFrom(await getJson(ANILIST, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({query: CAST_QUERY, variables: {s: franchise}})}));
       if (!found.length) continue;
-      const first = !Object.keys(casts).length;
       casts[franchise] = found;
       store.set('casts', casts);
-      if (first && state === 'menu' && !busy) rollCast(); // swap name badges for real portraits
+      const loaded = Object.keys(casts).length; // swap name badges for portraits, then mix franchises
+      if ((loaded === 1 || loaded === 3) && state === 'menu' && !busy) rollCast();
       await sleep(1500); // stay well inside the AniList rate limit
     } catch (error) {
       if (error.status === 404) continue; // no such title
