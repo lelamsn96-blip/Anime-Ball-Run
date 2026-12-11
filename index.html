@@ -778,99 +778,157 @@ function portrait(c, x, y, radius, sx = 1, sy = 1, angle = 0) {
 }
 
 function draw() {
-  const g = game, from = Math.max(0, g.segment - 4), to = Math.min(g.points.length - 1, g.segment + 10);
-  const theme = themeAt(g, g.segment);
-  ctx.fillStyle = theme.bg;
-  ctx.fillRect(0, 0, W, H);
-  ctx.save();
-  ctx.translate(g.camX + g.shakeX, g.camY + g.shakeY);
-
-  const line = () => {
-    ctx.beginPath();
-    for (let i = from; i <= to; i++) i === from ? ctx.moveTo(g.points[i].x, g.points[i].y) : ctx.lineTo(g.points[i].x, g.points[i].y);
-    ctx.stroke();
+  const g = game, theme = themeAt(g, g.segment);
+  const angle = g.ball.angle || 0;
+  const fx = Math.cos(angle), fy = Math.sin(angle);
+  const rx = -fy, ry = fx;
+  const project = (x, y) => {
+    const dx = x - g.ball.x, dy = y - g.ball.y;
+    const forward = dx * fx + dy * fy;
+    const lateral = dx * rx + dy * ry;
+    const scale = Math.max(0.16, Math.min(1.28, 760 / (760 + forward)));
+    return {x: W * 0.5 + lateral * scale, y: H * 0.79 - forward * scale * 0.76, scale, forward};
   };
-  // rocky walls in cave sections
+  const edge = (i, side) => {
+    const a = g.points[Math.max(0, i - 1)], b = g.points[Math.min(g.points.length - 1, i + 1)];
+    const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+    return project(g.points[i].x - dy / len * WIDTH * 0.5 * side,
+                   g.points[i].y + dx / len * WIDTH * 0.5 * side);
+  };
+  const from = Math.max(0, g.segment - 2), to = Math.min(g.points.length - 1, g.segment + 12);
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#050914');
+  bg.addColorStop(0.52, theme.bg);
+  bg.addColorStop(1, '#080b16');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Cave roof glow and distant tunnel mouth.
+  const glow = ctx.createRadialGradient(W * 0.5, H * 0.34, 4, W * 0.5, H * 0.34, W * 0.8);
+  glow.addColorStop(0, theme.rocks ? '#8b5cf633' : '#7dd3fc33');
+  glow.addColorStop(1, '#02061700');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  const left = [], right = [];
+  for (let i = from; i <= to; i++) {
+    left.push(edge(i, -1));
+    right.push(edge(i, 1));
+  }
+  // Deep dark cave outside the corridor.
+  ctx.beginPath();
+  left.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+  for (let i = right.length - 1; i >= 0; i--) ctx.lineTo(right[i].x, right[i].y);
+  ctx.closePath();
   ctx.fillStyle = theme.wall;
-  for (let i = from; i < to; i++) {
-    if (!themeAt(g, i).rocks) continue;
-    const a = g.points[i], b = g.points[i + 1], len = Math.hypot(b.x - a.x, b.y - a.y), r = rng(i + 1);
-    for (let d = 0; d < len; d += 30) {
-      for (const side of [-1, 1]) {
-        const off = (WIDTH / 2 + 4) * side;
+  ctx.fill();
+
+  // Corridor floor, drawn as perspective quads from the far end toward the player.
+  for (let j = left.length - 2; j >= 0; j--) {
+    const a = left[j], b = left[j + 1], c = right[j + 1], d = right[j];
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.lineTo(d.x, d.y);
+    ctx.closePath();
+    ctx.fillStyle = j % 2 ? theme.floor : (theme.rocks ? '#b8a9e8' : '#dbeafe');
+    ctx.globalAlpha = j % 2 ? 0.96 : 0.88;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  // Raised rails with bright inner edges and perspective-scaled supports.
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    for (let i = from; i <= to; i++) {
+      const p = edge(i, side);
+      if (i === from) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+    }
+    ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#020617';
+    ctx.lineWidth = 12;
+    ctx.stroke();
+    ctx.strokeStyle = theme.rocks ? '#c4b5fd' : '#7dd3fc';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    for (let i = from; i <= to; i++) {
+      const p = edge(i, side);
+      if (i % 2 === 0 && p.forward > 0) {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.globalAlpha = Math.max(0.15, p.scale * 0.7);
         ctx.beginPath();
-        ctx.arc(a.x + ((b.x - a.x) * d - (b.y - a.y) * off) / len, a.y + ((b.y - a.y) * d + (b.x - a.x) * off) / len, 9 + r() * 13, 0, 7);
+        ctx.arc(p.x, p.y, Math.max(1.2, 3 * p.scale), 0, Math.PI * 2);
         ctx.fill();
+        ctx.globalAlpha = 1;
       }
     }
   }
-  ctx.lineCap = ctx.lineJoin = 'round';
-  ctx.lineWidth = WIDTH + 10;
-  ctx.strokeStyle = theme.wall;
-  line();
-  ctx.lineWidth = WIDTH;
-  ctx.strokeStyle = theme.floor;
-  line();
 
-  // Visible raised side rails: the ball must visibly touch these boundaries.
-  const railPoint = (index, side) => {
-    const prev = g.points[Math.max(0,index-1)], next = g.points[Math.min(g.points.length-1,index+1)];
-    const dx = next.x-prev.x, dy = next.y-prev.y, len = Math.hypot(dx,dy)||1;
-    const offset = (WIDTH/2) * side;
-    return {x:g.points[index].x-(dy/len)*offset,y:g.points[index].y+(dx/len)*offset};
-  };
-  for (const side of [-1,1]) {
-    ctx.beginPath();
-    for (let i=from;i<=to;i++) {
-      const p=railPoint(i,side);
-      if(i===from) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y);
+  // Rock teeth and cave-side silhouettes.
+  if (theme.rocks) {
+    for (let i = from; i <= to; i++) {
+      const a = left[i - from], b = right[i - from];
+      const r = rng(i + 41);
+      for (const p of [a, b]) {
+        if (p.forward < -40 || p.forward > 2300) continue;
+        ctx.fillStyle = '#0b1020';
+        ctx.globalAlpha = 0.45;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, Math.max(3, 16 * p.scale) * (0.65 + r() * 0.7), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
     }
-    ctx.lineCap=ctx.lineJoin='round';
-    ctx.strokeStyle='#0f172a';
-    ctx.lineWidth=9;
-    ctx.stroke();
-    ctx.strokeStyle=theme.rocks?'#94a3b8':'#64748b';
-    ctx.lineWidth=3;
-    ctx.stroke();
   }
 
+  // Beat gates, pickups and particles share the same camera projection.
   for (const w of g.rings) {
-    ctx.globalAlpha = Math.max(0, w.alpha);
+    const p = project(w.x, w.y);
+    ctx.globalAlpha = Math.max(0, w.alpha) * Math.max(0.25, p.scale);
     ctx.strokeStyle = w.color;
-    ctx.lineWidth = 4;
+    ctx.lineWidth = Math.max(1.5, 4 * p.scale);
     ctx.beginPath();
-    ctx.arc(w.x, w.y, w.r, 0, 7);
+    ctx.ellipse(p.x, p.y, w.r * p.scale, w.r * p.scale * 0.58, 0, 0, Math.PI * 2);
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
 
-  if (!g.watch) { // closing ring shows when to tap
+  if (!g.watch) {
     const now = songTime(), next = g.notes.find(n => !n.done && n.t > now - 0.1);
     if (next && next.t - now < 0.8) {
-      const corner = g.points[g.notes.indexOf(next) + 1];
+      const corner = project(g.points[g.notes.indexOf(next) + 1].x, g.points[g.notes.indexOf(next) + 1].y);
       ctx.strokeStyle = '#f97316';
-      ctx.lineWidth = 5;
+      ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.arc(corner.x, corner.y, BALL + Math.max(0, next.t - now) * 70, 0, 7);
+      ctx.ellipse(corner.x, corner.y, (BALL + Math.max(0, next.t - now) * 70) * corner.scale,
+        (BALL + Math.max(0, next.t - now) * 70) * corner.scale * 0.58, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
   }
 
   const pulse = performance.now() / 190;
   for (const p of g.pickups) {
-    if (!p.taken && p.segment >= from && p.segment < to) portrait(cast[p.who], p.x, p.y, 21 + Math.sin(pulse + p.segment) * 2);
+    if (p.taken || p.segment < from || p.segment >= to) continue;
+    const q = project(p.x, p.y);
+    if (q.forward < -20 || q.forward > 2400) continue;
+    portrait(cast[p.who], q.x, q.y, Math.max(7, 21 * q.scale + Math.sin(pulse + p.segment) * 2 * q.scale));
   }
   for (const p of g.particles) {
-    ctx.globalAlpha = Math.max(0, p.alpha);
+    const q = project(p.x, p.y);
+    ctx.globalAlpha = Math.max(0, p.alpha) * Math.max(0.2, q.scale);
     ctx.fillStyle = p.color;
     ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r, 0, 7);
+    ctx.arc(q.x, q.y, Math.max(1, p.r * q.scale), 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
 
+  // The player stays near the bottom of the screen as the cave scrolls forward.
   const grow = 1 + g.grow * 0.45;
-  portrait(cast[g.singer], g.ball.x, g.ball.y, BALL, (1 - g.squash * 0.4) * grow, (1 + g.squash * 0.4) * grow, g.impact);
+  const ballSize = BALL * 1.05;
+  ctx.save();
+  ctx.shadowColor = cast[g.singer].color;
+  ctx.shadowBlur = 22;
+  portrait(cast[g.singer], W * 0.5, H * 0.79, ballSize,
+    (1 - g.squash * 0.4) * grow, (1 + g.squash * 0.4) * grow, g.impact);
   ctx.restore();
 
   if (g.pop) {
@@ -885,7 +943,6 @@ function draw() {
     ctx.globalAlpha = 1;
   }
 }
-
 function frame(time) {
   if (game && state === 'playing') {
     const dt = Math.min((time - game.last) / 1000, 0.05);
