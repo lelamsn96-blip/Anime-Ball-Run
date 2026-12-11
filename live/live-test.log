@@ -1,19 +1,18 @@
 PASS menu shows five portraits, none blank
-PASS real portraits load on the live site  [5 of 5: ['Mushoku Tensei: Jobless Reincarnation', 'Disney', 'Super Mario', 'Mushoku Tensei: Jobless Reincarnation', 'SpongeBob SquarePants']]
-PASS a round starts with music clock running  [Frozen Dawn]
+PASS real portraits load on the live site  [5 of 5: ['Dragon Ball', 'Dragon Ball Super', 'Dragon Ball Super', 'Mob Psycho 100', 'Mob Psycho 100']]
+PASS a round starts with music clock running  [Silver Horizon]
 PASS automatic run collects character orbs  [{'pickups': 5}]
-PASS path winds (heading keeps changing)  [[-1.6, 0.4, -0.8, 0.5, 1.1, 2.8, 0.9, 2.5, -0.7, 1.2, -0.3, -1.7, -0.3, 0.0]]
+PASS path winds (heading keeps changing)  [[1.5, 0.1, 1.5, 0.4, -1.2, 1.9, 0.6, -0.8, -0.6, 0.5, 1.8, 0.3, 2.0, 0.6]]
 PASS pickups collected by collision and singer changes  [5 collected]
-PASS ball follows the path  [57px from last corner]
+PASS ball follows the path  [269px from last corner]
 PASS pause freezes the song clock  [14.76 -> 14.76]
 PASS resume continues from the same place
 PASS automatic movement continues without taps or game-over penalties
 PASS restart replays the same song from zero
-PASS next button changes track  [Sakura Spirit]
+PASS next button changes track  [Frozen Dawn]
 PASS menu button returns to menu
 FAIL legacy five-file upload control removed
 PASS no JavaScript errors
 PASS no broken requests for our own files
-external requests that failed: 1
-   404 https://graphql.anilist.co/
+external requests that failed: 0
 1 failed
