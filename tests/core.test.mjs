@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
-import {SPEED, WIDTH, BALL, PICKUP, rng, pickFresh, detectBeats, cornerTimes, buildPath, ballAt, newRun, makeSong} from '../core.js';
+import {SPEED, WIDTH, BALL, PICKUP, rng, pickFresh, detectBeats, cornerTimes, buildPath, ballAt, makePickup, pickupCrossed, newRun, makeSong} from '../core.js';
 import {ROSTER, FRANCHISES, GUEST_ROSTER, addGuestImages, castFrom} from '../data.js';
 
 // beat detection on click tracks of known tempo
