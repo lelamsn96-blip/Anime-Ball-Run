@@ -140,7 +140,7 @@ ol{text-align:start;font-size:13px;padding-inline-start:22px}
 </div>
 
 <script type="module">
-import {SPEED, WIDTH, BALL, PICKUP, rng, pickFresh, detectBeats, cornerTimes, buildPath, ballAt, newRun, makeSong} from './core.js';
+import {SPEED, WIDTH, BALL, PICKUP, rng, pickFresh, detectBeats, cornerTimes, buildPath, ballAt, makePickup, pickupCrossed, newRun, makeSong} from './core.js';
 import {FRANCHISES, ROSTER, GUEST_ROSTER, GUEST_URL, addGuestImages, ANILIST, CAST_QUERY, castFrom} from './data.js';
 
 const $ = s => document.querySelector(s);
@@ -656,13 +656,12 @@ function begin(song) {
   const themeRng = rng((Math.random() * 2 ** 32) >>> 0);
   const themes = Array.from({length: Math.ceil(points.length / 8) + 1}, () => THEMES[Math.floor(themeRng() * THEMES.length)]);
   for (let i = 2; i < points.length - 2; i += 3) {
-    const a = points[i], b = points[i + 1];
-    const mid = ballAt(points, (a.t + b.t) / 2);
-    pickups.push({x: mid.x, y: mid.y, segment: i, who: (pickups.length + 1) % cast.length, taken: false});
+    const pickup = makePickup(points, i, (pickups.length + 1) % cast.length);
+    if (pickup) pickups.push(pickup);
   }
   game = {
     song, points, pickups, startAt, sources, gains, bus, run: newRun(), notes: times.map(x => ({t: x, done: false})),
-    segment: 0, lyric: 0, singer: 0, particles: [], rings: [], pop: null, shakeX: 0, shakeY: 0, squash: 0, grow: 0, impact: 0, wallContact: false, themes,
+    segment: 0, lastSongTime: -Infinity, lyric: 0, singer: 0, particles: [], rings: [], pop: null, shakeX: 0, shakeY: 0, squash: 0, grow: 0, impact: 0, wallContact: false, themes,
     camX: W / 2, camY: H * 0.52, last: performance.now(), watch: settings.watch,
   };
   state = 'playing';
@@ -747,8 +746,9 @@ function update(dt) {
     g.shakeY = Math.cos(pos.angle) * pos.wallSide * 9;
   } else if (!pos.wallHit) g.wallContact = false;
 
+  const previousSongTime = g.lastSongTime;
   for (const p of g.pickups) {
-    if (!p.taken && Math.hypot(pos.x - p.x, pos.y - p.y) < BALL + PICKUP + 2) {
+    if (pickupCrossed(p, previousSongTime, now)) {
       p.taken = true;
       g.run.pickups++;
       updateStats();
@@ -757,6 +757,7 @@ function update(dt) {
       spawn(p.x, p.y, cast[p.who].color, 20, 1.6, 1.2);
     }
   }
+  g.lastSongTime = Math.max(g.lastSongTime, now);
   if (now > 0 && Math.random() < 0.85) spawn(pos.x - Math.cos(pos.angle) * 14, pos.y - Math.sin(pos.angle) * 14, who.color, 2, 0.55, 0.9);
 
   const song = g.song;
