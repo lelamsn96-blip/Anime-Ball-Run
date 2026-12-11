@@ -145,12 +145,10 @@ export function apply(run, verdict) {
   run[verdict]++;
   if (verdict === 'miss') {
     run.combo = 0;
-    run.health = Math.max(0, run.health - 8);
   } else {
     run.combo++;
     run.maxCombo = Math.max(run.maxCombo, run.combo);
     run.score += Math.round((verdict === 'perfect' ? 300 : 100) * (1 + Math.min(run.combo, 50) / 50));
-    run.health = Math.min(100, run.health + (verdict === 'perfect' ? 3 : 1));
   }
   return run;
 }
