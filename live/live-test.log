@@ -1,11 +1,11 @@
 PASS menu shows five portraits, none blank
-PASS real portraits load on the live site  [5 of 5: ['MASHLE: MAGIC AND MUSCLES', 'Sonic the Hedgehog', 'Fire Force', 'MASHLE: MAGIC AND MUSCLES', 'MASHLE: MAGIC AND MUSCLES']]
-PASS a round starts with music clock running  [Starlit Comet]
-PASS on-beat taps score  [{'score': 5220, 'combo': 15, 'maxCombo': 15, 'perfect': 15, 'good': 0, 'miss': 0, 'health': 100}]
-PASS path winds (heading keeps changing)  [[1.1, -0.4, 0.2, 0.2, -3.0, -1.4, -0.2, -1.6, -2.7, -2.7, -2.7, -2.7, -2.7, -2.7]]
-PASS pickups collected by collision and singer changes  [3 collected]
-PASS ball follows the path  [99px from last corner]
-PASS pause freezes the song clock  [14.29 -> 14.29]
+PASS real portraits load on the live site  [5 of 5: ['BOCCHI THE ROCK!', 'Super Mario', 'BOCCHI THE ROCK!', 'SpongeBob SquarePants', 'Overlord']]
+PASS a round starts with music clock running  [Azure Bloom]
+PASS on-beat taps score  [{'score': 6426, 'combo': 18, 'maxCombo': 18, 'perfect': 18, 'good': 0, 'miss': 0, 'health': 100}]
+FAIL path winds (heading keeps changing)  [[-2.6, 2.3, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6]]
+FAIL pickups collected by collision and singer changes  [1 collected]
+PASS ball follows the path  [22px from last corner]
+PASS pause freezes the song clock  [14.59 -> 14.59]
 PASS resume continues from the same place
 Traceback (most recent call last):
   File "/home/runner/work/Anime-Ball-Run/Anime-Ball-Run/tests/e2e.py", line 193, in <module>
