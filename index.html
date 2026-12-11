@@ -79,7 +79,7 @@ ol{text-align:start;font-size:13px;padding-inline-start:22px}
       <div><b id="hudName"></b><small id="hudSeries"></small><small id="hudVoice"></small></div>
       <button id="pauseBtn" aria-label="Pause">Ⅱ</button>
     </div>
-    <div id="stats"><span id="score">0</span><span id="combo"></span></div>
+    <div id="stats"><span id="pickupCount">0 / 5</span><span id="gameProgress"></span></div>
     <div id="now"><canvas id="art" width="88" height="88"></canvas><div><b id="songTitle"></b><small id="songInfo"></small></div><button id="nextBtn" aria-label="Next track">⏭</button></div>
   </div>
   <div id="count"></div>
@@ -103,7 +103,6 @@ ol{text-align:start;font-size:13px;padding-inline-start:22px}
     <button class="primary" id="startBtn" data-i18n="play"></button>
     <div class="row">
       <button id="rerollBtn" data-i18n="reroll"></button>
-      <button id="scoresBtn" data-i18n="scores"></button>
       <button id="settingsBtn" data-i18n="settings"></button>
     </div>
   </div></div>
@@ -133,18 +132,15 @@ ol{text-align:start;font-size:13px;padding-inline-start:22px}
   <div class="screen dim" id="results" hidden><div class="panel">
     <h2 id="resultTitle"></h2>
     <p class="sub" id="resultSong"></p>
-    <div class="big" id="resultScore"></div>
-    <div class="grid3">
-      <span>PERFECT<b id="rPerfect"></b></span><span>GOOD<b id="rGood"></b></span><span>MISS<b id="rMiss"></b></span>
-      <span data-i18n="combo"></span><span data-i18n="accuracy"></span><span data-i18n="best"></span>
-    </div>
+    <div class="big" id="resultCollected"></div>
+    <p class="sub" id="resultSummary"></p>
     <button class="primary" id="continueBtn"></button>
     <div class="row"><button id="againBtn" data-i18n="restart"></button><button data-menu data-i18n="menu"></button></div>
   </div></div>
 </div>
 
 <script type="module">
-import {SPEED, WIDTH, BALL, PICKUP, rng, pickFresh, detectBeats, cornerTimes, buildPath, ballAt, newRun, apply, judgeTap, expire, accuracy, makeSong} from './core.js';
+import {SPEED, WIDTH, BALL, PICKUP, rng, pickFresh, detectBeats, cornerTimes, buildPath, ballAt, newRun, makeSong} from './core.js';
 import {FRANCHISES, ROSTER, GUEST_ROSTER, GUEST_URL, addGuestImages, ANILIST, CAST_QUERY, castFrom} from './data.js';
 
 const $ = s => document.querySelector(s);
@@ -155,8 +151,8 @@ const store = {
 const settings = {watch: false, voice: true, online: true, offset: 0, lang: 'en', ...store.get('settings', {})};
 
 const TEXT = {
-  en: {tagline: 'Tap when the ball hits the wall. Five random stars take turns on the mic.', play: 'Start ▶', loading: 'Preparing song…', reroll: '🎲 New cast', scores: 'High scores', settings: 'Settings', done: 'Done', watch: 'Watch mode (no tapping)', voice: 'Character voice', sfx: 'Sound effects', online: 'Online music search disabled', offset: 'Tap timing offset', paused: 'Paused', resume: 'Resume', restart: 'Restart', menu: 'Menu', combo: 'MAX COMBO', accuracy: 'ACCURACY', best: 'BEST', over: 'Game over', clear: 'Track clear!', next: 'Next track', retry: 'Try again', empty: 'No scores yet.', synth: 'Synth voice (not AI conversion)', original: 'Original recording, not converted', converted: 'AI-converted singing: ', fallback: 'That track could not load, playing a built-in song', chars: 'anime franchises', songs: 'upload your own songs'},
-  ar: {tagline: 'اضغط عندما تصطدم الكرة بالجدار. خمس شخصيات عشوائية تتناوب على الغناء.', play: 'ابدأ ▶', loading: 'جارٍ تجهيز الأغنية…', reroll: '🎲 شخصيات جديدة', scores: 'أفضل النتائج', settings: 'الإعدادات', done: 'تم', watch: 'وضع المشاهدة (بدون ضغط)', voice: 'صوت الشخصية', sfx: 'المؤثرات الصوتية', online: 'البحث عن الموسيقى متوقف', offset: 'ضبط توقيت الضغط', paused: 'متوقف مؤقتاً', resume: 'متابعة', restart: 'إعادة', menu: 'القائمة', combo: 'أطول سلسلة', accuracy: 'الدقة', best: 'الأفضل', over: 'انتهت اللعبة', clear: 'أنهيت الأغنية!', next: 'الأغنية التالية', retry: 'حاول مجدداً', empty: 'لا توجد نتائج بعد.', synth: 'صوت اصطناعي (ليس تحويلاً بالذكاء الاصطناعي)', original: 'التسجيل الأصلي بدون تحويل', converted: 'غناء محوَّل بالذكاء الاصطناعي: ', fallback: 'تعذر تحميل الأغنية، نشغّل أغنية مدمجة', chars: 'سلسلة أنمي', songs: 'ارفع أغانيك من هاتفك'},
+  en: {tagline: 'Guide the ball through the winding path. Collect character orbs to change the singer.', play: 'Start ▶', loading: 'Preparing song…', reroll: '🎲 New cast', settings: 'Settings', done: 'Done', watch: 'Watch mode', voice: 'Character voice', sfx: 'Sound effects', online: 'Online music search disabled', offset: 'Audio timing offset', paused: 'Paused', resume: 'Resume', restart: 'Restart', menu: 'Menu', over: 'Track ended', clear: 'Track clear!', next: 'Next track', retry: 'Play again', synth: 'Synth voice (not AI conversion)', original: 'Original recording, not converted', converted: 'AI-converted singing: ', fallback: 'That track could not load, playing a built-in song', chars: 'anime franchises', songs: 'upload your own songs'},
+  ar: {tagline: 'وجّه الكرة داخل المسار المتعرّج واجمع كرات الشخصيات لتبديل صوت الغناء.', play: 'ابدأ ▶', loading: 'جارٍ تجهيز الأغنية…', reroll: '🎲 شخصيات جديدة', settings: 'الإعدادات', done: 'تم', watch: 'وضع المشاهدة', voice: 'صوت الشخصية', sfx: 'المؤثرات الصوتية', online: 'البحث عن الموسيقى متوقف', offset: 'ضبط توقيت الصوت', paused: 'متوقف مؤقتاً', resume: 'متابعة', restart: 'إعادة', menu: 'القائمة', over: 'انتهت الأغنية', clear: 'أنهيت الأغنية!', next: 'الأغنية التالية', retry: 'تشغيل مجدداً', synth: 'صوت اصطناعي (ليس تحويلاً بالذكاء الاصطناعي)', original: 'التسجيل الأصلي بدون تحويل', converted: 'غناء محوَّل بالذكاء الاصطناعي: ', fallback: 'تعذر تحميل الأغنية، نشغّل أغنية مدمجة', chars: 'سلسلة أنمي', songs: 'ارفع أغانيك من هاتفك'},
 };
 const t = key => TEXT[settings.lang][key];
 
@@ -705,24 +701,11 @@ async function start(song) {
 }
 
 function updateStats() {
-  $('#score').textContent = game.run.score.toLocaleString('en');
-  $('#combo').textContent = game.run.combo > 1 ? game.run.combo + '×' : '';
+  $('#pickupCount').textContent = game.run.pickups + ' / ' + game.pickups.length;
+  $('#gameProgress').textContent = Math.min(100, Math.floor(songTime() / game.song.duration * 100)) + '%';
 }
 
-function verdict(name) {
-  apply(game.run, name);
-  game.pop = {text: name.toUpperCase(), color: {perfect: '#facc15', good: '#34d399', miss: '#ef4444'}[name], life: 1};
-  updateStats();
-}
-
-function tap() {
-  if (state !== 'playing' || game.watch) return;
-  const result = judgeTap(game.notes, songTime());
-  if (result) verdict(result);
-}
-canvas.addEventListener('pointerdown', e => { e.preventDefault(); tap(); });
 addEventListener('keydown', e => {
-  if (e.code === 'Space' && state === 'playing') { e.preventDefault(); if (!e.repeat) tap(); }
   if (e.code === 'Escape') state === 'playing' ? pause() : state === 'paused' && resume();
 });
 
@@ -766,6 +749,8 @@ function update(dt) {
   for (const p of g.pickups) {
     if (!p.taken && Math.hypot(pos.x - p.x, pos.y - p.y) < BALL + PICKUP + 2) {
       p.taken = true;
+      g.run.pickups++;
+      updateStats();
       g.grow = 1;
       setSinger(p.who);
       spawn(p.x, p.y, cast[p.who].color, 20, 1.6, 1.2);
@@ -783,9 +768,6 @@ function update(dt) {
     }
   }
 
-  if (!g.watch) {
-    for (let missed = expire(g.notes, now); missed > 0; missed--) verdict('miss');
-  }
   if (now >= song.duration) return finish(true);
 
   const ease = 1 - Math.pow(0.87, frames);
@@ -1000,21 +982,10 @@ function finish(cleared) {
   stopAudio();
   const {run, song, watch} = game;
   if (watch) { start(); return; }
-  const scores = store.get('scores', []);
-  if (run.score > 0) {
-    scores.push({score: run.score, title: song.title, accuracy: accuracy(run)});
-    store.set('scores', scores.sort((a, b) => b.score - a.score).slice(0, 10));
-  }
   $('#resultTitle').textContent = t(cleared ? 'clear' : 'over');
-  $('#resultSong').textContent = `${song.title} · ${song.artist}`;
-  $('#resultScore').textContent = run.score.toLocaleString('en');
-  $('#rPerfect').textContent = run.perfect;
-  $('#rGood').textContent = run.good;
-  $('#rMiss').textContent = run.miss;
-  const cells = document.querySelectorAll('#results .grid3 span');
-  [run.maxCombo, accuracy(run) + '%', (store.get('scores', [])[0]?.score || 0).toLocaleString('en')].forEach((value, i) => {
-    cells[3 + i].replaceChildren(t(['combo', 'accuracy', 'best'][i]), Object.assign(document.createElement('b'), {textContent: value}));
-  });
+  $('#resultSong').textContent = song.title + ' · ' + song.artist;
+  $('#resultCollected').textContent = run.pickups + ' / ' + game.pickups.length;
+  $('#resultSummary').textContent = settings.lang === 'ar' ? 'كرات الشخصيات التي جمعتها خلال الأغنية' : 'Character orbs collected during this track';
   const button = $('#continueBtn');
   button.dataset.cleared = cleared;
   button.textContent = t(cleared ? 'next' : 'retry');
@@ -1023,7 +994,7 @@ function finish(cleared) {
   if (cleared) {
     let left = 8;
     autoNext = setInterval(() => {
-      button.textContent = `${t('next')} (${--left})`;
+      button.textContent = t('next') + ' (' + (--left) + ')';
       if (left <= 0) { clearInterval(autoNext); start(); }
     }, 1000);
   }
@@ -1083,11 +1054,7 @@ $('#continueBtn').onclick = () => start($('#continueBtn').dataset.cleared === 't
 document.querySelectorAll('[data-menu]').forEach(b => (b.onclick = toMenu));
 document.querySelectorAll('[data-close]').forEach(b => (b.onclick = () => { $('#settings').hidden = $('#scores').hidden = true; }));
 $('#settingsBtn').onclick = () => ($('#settings').hidden = false);
-$('#scoresBtn').onclick = () => {
-  const items = store.get('scores', []).map(s => Object.assign(document.createElement('li'), {textContent: `${s.score.toLocaleString('en')} · ${s.accuracy}% · ${s.title}`, dir: 'auto'}));
-  $('#scoreList').replaceChildren(...(items.length ? items : [t('empty')]));
-  $('#scores').hidden = false;
-};
+
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 
 function applyLanguage() {
