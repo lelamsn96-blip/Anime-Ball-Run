@@ -412,9 +412,7 @@ async function renderEnglishVoiceCredits() {
       const match = result.edges.find(edge =>
         normalizeCreditName(edge.node?.name?.full) === normalizeCreditName(character.name)
       );
-      const actors = (match?.voiceActors || []).filter(actor =>
-        String(actor.languageV2 || '').toUpperCase() === 'ENGLISH' && actor.name?.full
-      );
+      const actors = (match?.voiceActors || []).filter(actor => actor.name?.full);
       row.classList.remove('pending');
       if (!actors.length) {
         row.classList.add('missing');
