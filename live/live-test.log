@@ -1,15 +1,15 @@
 PASS menu shows five portraits, none blank
-PASS real portraits load on the live site  [5 of 5: ['Dragon Ball', 'REBORN!', 'Dragon Ball', 'Attack on Titan', 'Dragon Ball']]
-PASS a round starts with music clock running  [Midnight Rival]
-PASS on-beat taps score  [{'score': 8118, 'combo': 22, 'maxCombo': 22, 'perfect': 22, 'good': 0, 'miss': 0, 'health': 100}]
-PASS path winds (heading keeps changing)  [[2.6, 0.6, 2.1, -1.6, -2.1, 1.9, -2.0, -2.0, -1.9, -0.8, 0.5, -1.7, 0.8, -0.4]]
-PASS pickups collected by collision and singer changes  [12 collected]
-PASS ball follows the path  [88px from last corner]
-PASS pause freezes the song clock  [14.28 -> 14.28]
+PASS real portraits load on the live site  [5 of 5: ['ONE PIECE', 'ONE PIECE', 'Bungo Stray Dogs', 'Durarara!!', 'Durarara!!']]
+PASS a round starts with music clock running  [Thunder Comet]
+PASS on-beat taps score  [{'score': 6018, 'combo': 17, 'maxCombo': 17, 'perfect': 17, 'good': 0, 'miss': 0, 'health': 100}]
+PASS path winds (heading keeps changing)  [[-1.5, -0.2, 1.5, -0.4, -0.6, 1.4, -0.1, -0.1, -1.1, -2.4, -2.2, 2.4, -2.7, -2.3]]
+PASS pickups collected by collision and singer changes  [5 collected]
+PASS ball follows the path  [13px from last corner]
+PASS pause freezes the song clock  [14.26 -> 14.26]
 PASS resume continues from the same place
 PASS missing every beat ends in game over
 PASS restart replays the same song from zero
-PASS next button changes track  [Silver Voyage]
+PASS next button changes track  [Silver Bloom]
 PASS menu button returns to menu
 PASS high score saved
 PASS no JavaScript errors
