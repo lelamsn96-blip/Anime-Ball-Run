@@ -1,11 +1,11 @@
 PASS menu shows five portraits, none blank
-PASS real portraits load on the live site  [5 of 5: ['Vinland Saga', 'Hellsing Ultimate', 'Hellsing Ultimate', 'Vinland Saga', 'Monster']]
-PASS a round starts with music clock running  [Frozen Rival]
+PASS real portraits load on the live site  [5 of 5: ['Disney', 'One-Punch Man', 'Frieren: Beyond Journey’s End', 'Rurouni Kenshin', 'Rurouni Kenshin']]
+PASS a round starts with music clock running  [Azure Blade]
 PASS automatic run collects character orbs  [{'pickups': 1}]
-PASS path winds (heading keeps changing)  [[2.2, -2.2, 2.4, 0.7, -0.7, -0.7, -0.7, -0.7, -0.7, -0.7, -0.7, -0.7, -0.7, -0.7]]
+FAIL path winds (heading keeps changing)  [[0.4, -1.4, -2.4, -2.4, -2.4, -2.4, -2.4, -2.4, -2.4, -2.4, -2.4, -2.4, -2.4, -2.4]]
 FAIL pickups collected by collision and singer changes  [1 collected]
-PASS ball follows the path  [91px from last corner]
-PASS pause freezes the song clock  [14.57 -> 14.57]
+PASS ball follows the path  [43px from last corner]
+PASS pause freezes the song clock  [14.48 -> 14.48]
 PASS resume continues from the same place
 PASS automatic movement continues without taps or game-over penalties
 Traceback (most recent call last):
