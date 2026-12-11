@@ -113,7 +113,7 @@ def run():
         page.locator('#restartBtn').tap()
         page.wait_for_function("() => abr().state === 'playing'", timeout=90000)
         s = state(page)
-        check('restart replays the same song from zero', s['title'] == title and s['run']['score'] == 0 and s['time'] < 2)
+        check('restart replays the same song from zero', s['title'] == title and s['run']['pickups'] == 0 and s['time'] < 2)
         page.locator('#nextBtn').tap()
         page.wait_for_function('t => abr().title !== t && abr().state === "playing"', arg=title, timeout=90000)
         check('next button changes track', True, state(page)['title'])
