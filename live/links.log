@@ -1,0 +1,17 @@
+OK   200 cors=* Pikachu https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png
+BAD  404 cors=* SpongeBob https://upload.wikimedia.org/wikipedia/en/3/3b/SpongeBob_SquarePants_character.svg
+BAD  404 cors=* Patrick Star https://upload.wikimedia.org/wikipedia/en/3/33/Patrick_Star.svg
+BAD  404 cors=* Squidward https://upload.wikimedia.org/wikipedia/en/8/8f/Squidward_Tentacles.svg
+BAD  404 cors=* Mr. Krabs https://upload.wikimedia.org/wikipedia/en/f/f8/Mr._Krabs.svg
+OK   200 cors=* Mario https://upload.wikimedia.org/wikipedia/en/5/5c/Mario_by_Shigehisa_Nakaue.png
+BAD  404 cors=* Sonic https://upload.wikimedia.org/wikipedia/en/2/2d/Sonic_the_Hedgehog_Modern.png
+BAD  404 cors=* Mickey Mouse https://upload.wikimedia.org/wikipedia/en/d/d4/Mickey_Mouse.png
+BAD  404 cors=* Donald Duck https://upload.wikimedia.org/wikipedia/en/b/b4/Donald_Duck.svg
+OK   200 cors=* Shrek https://upload.wikimedia.org/wikipedia/en/4/4d/Shrek_%28character%29.png
+BAD  fetch failed Jikan search https://api.jikan.moe/v4/anime?limit=1&q=Naruto
+OK   200 cors=* Commons search https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrl
+Josh Woodward results 50 usable 47 sample duration 83.03600907029478
+OK   200 cors=* audio file https://upload.wikimedia.org/wikipedia/commons/e/e7/Josh_Woodward_-_The_Bottom_%28Short_version%29.ogg?utm_sou
+OK   200 cors=* Commons search https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrl
+Kevin MacLeod results 50 usable 42 sample duration 306.2073469387755
+OK   200 cors=* audio file https://upload.wikimedia.org/wikipedia/commons/7/77/Beethoven_-_Rondino_in_Eb_for_Wind_Octet.ogg?utm_source=co
