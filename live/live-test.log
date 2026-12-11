@@ -1,18 +1,19 @@
 PASS menu shows five portraits, none blank
-PASS real portraits load on the live site  [5 of 5: ['Dragon Ball', 'Dragon Ball Super', 'Dragon Ball Super', 'Mob Psycho 100', 'Mob Psycho 100']]
-PASS a round starts with music clock running  [Silver Horizon]
+PASS real portraits load on the live site  [5 of 5: ["KONOSUBA -God's blessing on this wonderful world!", 'Disney', 'Undead Unluck', "KONOSUBA -God's blessing on this wonderful world!", "KONOSUBA -God's blessing on this wonderful world!"]]
+PASS a round starts with music clock running  [Frozen Voyage]
 PASS automatic run collects character orbs  [{'pickups': 5}]
-PASS path winds (heading keeps changing)  [[1.5, 0.1, 1.5, 0.4, -1.2, 1.9, 0.6, -0.8, -0.6, 0.5, 1.8, 0.3, 2.0, 0.6]]
+PASS path winds (heading keeps changing)  [[-1.0, 0.5, 2.2, 1.1, -0.3, 1.6, 1.7, -0.2, 1.7, 0.6, 0.4, 2.1, 1.0, 2.6]]
 PASS pickups collected by collision and singer changes  [5 collected]
-PASS ball follows the path  [269px from last corner]
-PASS pause freezes the song clock  [14.76 -> 14.76]
+PASS ball follows the path  [180px from last corner]
+PASS pause freezes the song clock  [14.91 -> 14.91]
 PASS resume continues from the same place
 PASS automatic movement continues without taps or game-over penalties
 PASS restart replays the same song from zero
-PASS next button changes track  [Frozen Dawn]
+PASS next button changes track  [Crimson Comet]
 PASS menu button returns to menu
-FAIL legacy five-file upload control removed
+PASS legacy five-file upload control removed
 PASS no JavaScript errors
 PASS no broken requests for our own files
-external requests that failed: 0
-1 failed
+external requests that failed: 1
+   404 https://graphql.anilist.co/
+0 failed
