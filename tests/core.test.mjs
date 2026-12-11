@@ -42,6 +42,14 @@ for (let seed = 1; seed <= 200; seed++) {
     assert.ok(off <= WIDTH / 2 - BALL - 2 + 1e-6, 'inside walls');
     assert.ok(ballAt(path, (a.t + b.t) / 2).wallHit, 'every section reaches a side wall at its midpoint');
   }
+  // Orbs sit exactly on the player's route and must collect across a long frame hitch.
+  for (let i = 2; i < path.length - 2; i += 3) {
+    const orb = makePickup(path, i, 1);
+    const at = ballAt(path, orb.t, i);
+    assert.ok(Math.hypot(at.x - orb.x, at.y - orb.y) < 1e-6, 'orb is placed on the real ball path');
+    assert.equal(pickupCrossed(orb, orb.t - 0.25, orb.t + 0.25), true, 'orb is collected even if a frame skips over it');
+    assert.equal(pickupCrossed({...orb, taken:true}, orb.t - 0.25, orb.t + 0.25), false, 'orb cannot be collected twice');
+  }
   assert.ok(turns > 50);
 }
 
