@@ -31,6 +31,15 @@ button:disabled{opacity:.55}
 button:active{transform:scale(.97)}
 .row{display:flex;gap:8px;margin-top:8px}
 .row>*{flex:1}
+.track-picker{margin:10px 0 6px;padding:11px;background:#0f172a;border:1px solid #475569;border-radius:14px;text-align:start}
+.track-label{display:block;font-size:13px;font-weight:800;margin-bottom:8px;color:#bae6fd}
+#songFile{display:block;width:100%;max-width:100%;font-size:12px;color:#cbd5e1}
+#songFile::file-selector-button{font:inherit;color:#fff;background:#334155;border:0;border-radius:9px;padding:9px;margin-inline-end:8px}
+.track-divider{text-align:center;color:#94a3b8;font-size:11px;margin:9px 0}
+.track-url{display:flex;gap:6px}
+.track-url input{min-width:0;flex:1;width:0;color:#fff;background:#1e293b;border:1px solid #475569;border-radius:9px;padding:9px;font:inherit;font-size:12px}
+.track-url button{min-height:38px;padding:7px 12px}
+#trackStatus{margin:8px 0 0;font-size:11px}
 label.set{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0f172a;border-radius:10px;padding:8px 10px;margin-top:6px;font-size:13px;text-align:start}
 input[type=checkbox]{width:22px;height:22px}
 input[type=range]{width:45%}
@@ -83,6 +92,13 @@ ol{text-align:start;font-size:13px;padding-inline-start:22px}
     <p class="sub" data-i18n="tagline"></p>
     <div class="cast" id="cast"></div>
     <p class="sub" id="libInfo"></p>
+    <section class="track-picker" aria-label="Choose your own song">
+      <label for="songFile" class="track-label">🎵 اختر أغنيتك من الهاتف (MP3 / WAV / M4A / OGG)</label>
+      <input id="songFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.flac">
+      <div class="track-divider">أو رابط مباشر لملف صوتي</div>
+      <div class="track-url"><input id="songUrl" type="url" inputmode="url" placeholder="https://example.com/song.mp3" autocomplete="off"><button id="loadUrlBtn" type="button">تحميل</button></div>
+      <p class="sub" id="trackStatus" role="status">اختيار أغنيتك يجعلها المسار المستخدم في الجولة. الرابط يجب أن يكون مباشراً ويسمح بالوصول من المتصفح.</p>
+    </section>
     <button class="primary" id="startBtn" data-i18n="play"></button>
     <div class="row">
       <button id="rerollBtn" data-i18n="reroll"></button>
@@ -338,6 +354,56 @@ async function playClip(name) {
 /* ───────────── music library ───────────── */
 const recentTracks = store.get('recentTracks', []);
 let converted = [], online = [];
+let selectedTrack = null;
+const MAX_UPLOAD_BYTES = 40 * 1024 * 1024;
+const setTrackStatus = message => { $('#trackStatus').textContent = message; };
+function makeUserTrack(decoded, title, sourceLabel) {
+  const channel = decoded.getChannelData(0);
+  const beats = detectBeats(channel, decoded.sampleRate);
+  if (decoded.duration < 8) throw new Error('الأغنية قصيرة جداً؛ اختر ملفاً أطول من 8 ثوانٍ.');
+  if (decoded.duration > 600) throw new Error('الملف أطول من 10 دقائق. اختر نسخة أقصر حتى لا يمتلئ RAM الهاتف.');
+  if (beats.length < 8) throw new Error('لم أستطع استخراج إيقاع واضح من هذا الملف.');
+  return {id:'user:'+title+':'+decoded.duration,title,artist:sourceLabel,license:'ملفك الشخصي · تشغيل أصلي',kind:'original',buffers:[decoded],beats,duration:decoded.duration};
+}
+async function chooseAudioFile(file) {
+  if (!file) return;
+  if (file.size > MAX_UPLOAD_BYTES) {
+    setTrackStatus('حجم الملف أكبر من 40MB. اختر نسخة صوتية مضغوطة أصغر.');
+    $('#songFile').value = '';
+    return;
+  }
+  setTrackStatus('جارٍ قراءة الملف وتحليل الإيقاع…');
+  try {
+    const decoded = await audioContext().decodeAudioData(await file.arrayBuffer());
+    selectedTrack = makeUserTrack(decoded, file.name.replace(/\.[^.]+$/, ''), 'من الهاتف');
+    upcoming = Promise.resolve(selectedTrack);
+    setTrackStatus('تم تجهيز «'+selectedTrack.title+'» ('+Math.floor(decoded.duration/60)+':'+String(Math.floor(decoded.duration%60)).padStart(2,'0')+'). ستُشغّل الموسيقى الأصلية كاملة. تحويل الغناء للشخصيات الخمس يحتاج خدمة تحويل صوتية غير متاحة حالياً.');
+  } catch (error) {
+    selectedTrack = null; upcoming = null;
+    setTrackStatus('تعذر قراءة الملف: '+(error.message || 'صيغة غير مدعومة على هذا المتصفح.'));
+  }
+}
+async function chooseAudioUrl() {
+  const url = $('#songUrl').value.trim();
+  if (!/^https?:\/\//i.test(url)) { setTrackStatus('أدخل رابطاً يبدأ بـ https:// أو http://'); return; }
+  setTrackStatus('جارٍ تحميل الملف من الرابط…');
+  $('#loadUrlBtn').disabled = true;
+  try {
+    const response = await fetch(url,{mode:'cors',credentials:'omit',signal:AbortSignal.timeout(45000)});
+    if (!response.ok) throw new Error('HTTP '+response.status);
+    const blob = await response.blob();
+    if (blob.size > MAX_UPLOAD_BYTES) throw new Error('حجم الملف أكبر من 40MB.');
+    if (!blob.type.startsWith('audio/') && !/\.(mp3|wav|m4a|ogg|aac|flac)(?:$|[?#])/i.test(url)) throw new Error('الرابط لا يبدو أنه يشير إلى ملف صوتي مباشر.');
+    const decoded = await audioContext().decodeAudioData(await blob.arrayBuffer());
+    const title = decodeURIComponent(url.split('/').pop().split(/[?#]/)[0] || 'أغنية من الرابط');
+    selectedTrack = makeUserTrack(decoded,title,'رابط صوتي');
+    upcoming = Promise.resolve(selectedTrack);
+    setTrackStatus('تم تجهيز «'+selectedTrack.title+'». ستُشغّل الموسيقى الأصلية كاملة. تحويل الغناء للشخصيات الخمس يحتاج خدمة تحويل صوتية غير متاحة حالياً.');
+  } catch (error) {
+    selectedTrack = null; upcoming = null;
+    setTrackStatus('فشل الرابط: '+(error.message || 'قد يمنع الموقع الوصول من المتصفح (CORS). جرّب تنزيل الملف ورفعه من الهاتف.'));
+  } finally { $('#loadUrlBtn').disabled = false; }
+}
 
 async function loadLibrary() {
   try {
@@ -399,6 +465,7 @@ async function builtIn() {
 }
 
 async function prepareTrack() {
+  if (selectedTrack) return selectedTrack;
   const roll = Math.random();
   const list = converted.length && roll < 0.4 ? converted : settings.online && online.length && roll < 0.75 ? online : null;
   if (!list) return builtIn();
@@ -844,6 +911,8 @@ function toMenu() {
 }
 
 /* ───────────── buttons and settings ───────────── */
+$('#songFile').addEventListener('change', e => chooseAudioFile(e.target.files?.[0]));
+$('#loadUrlBtn').onclick = chooseAudioUrl;
 $('#startBtn').onclick = () => start();
 $('#rerollBtn').onclick = () => { rollCast(); loadCasts(2); };
 $('#pauseBtn').onclick = pause;
