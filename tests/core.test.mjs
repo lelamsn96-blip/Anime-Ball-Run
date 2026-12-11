@@ -39,7 +39,7 @@ for (let seed = 1; seed <= 200; seed++) {
     // the ball never leaves the corridor
     const m = ballAt(path, (a.t + b.t) / 2);
     const off = Math.hypot(m.x - (a.x + b.x) / 2, m.y - (a.y + b.y) / 2);
-    assert.ok(off <= WIDTH / 2 - BALL, 'inside walls');
+    assert.ok(off <= WIDTH / 2 - BALL - 2 + 1e-6, 'inside walls');
     assert.ok(off < BALL + 26, 'midpoint pickup is always collected');
   }
   assert.ok(turns > 50);
