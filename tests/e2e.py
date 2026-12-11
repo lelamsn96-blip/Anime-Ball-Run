@@ -63,8 +63,14 @@ def run():
                 if 'graphql.anilist.co' in u:
                     cors = {'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type'}
                     if mode['anilist'] == 'down': return route.fulfill(status=503, body='', headers=cors)
-                    nodes = [{'name': {'full': f'Test Hero{i}'}, 'image': {'large': f'https://s4.anilist.co/missing{i}.jpg'}} for i in range(8)]
-                    return route.fulfill(json={'data': {'Media': {'title': {'english': 'Test Series'}, 'characters': {'nodes': nodes}}}}, headers=cors)
+                    body = route.request.post_data or ''
+                    if 'voiceActors' in body:
+                        edges = [{'node': {'name': {'full': f'Test Hero{i}'}}, 'voiceActors': [{'name': {'full': f'English Test Performer {i}'}}]} for i in range(8)]
+                        media = {'id': 12345, 'title': {'english': 'Test Series'}, 'characters': {'edges': edges}}
+                    else:
+                        nodes = [{'name': {'full': f'Test Hero{i}'}, 'image': {'large': f'https://s4.anilist.co/missing{i}.jpg'}} for i in range(8)]
+                        media = {'title': {'english': 'Test Series'}, 'characters': {'nodes': nodes}}
+                    return route.fulfill(json={'data': {'Media': media}}, headers=cors)
                 if 'commons.wikimedia.org' in u:
                     return route.fulfill(json={'query': {'pages': {}}}, headers={'access-control-allow-origin': '*'})
                 return route.fulfill(status=404, body='')  # every portrait link is broken
@@ -76,6 +82,9 @@ def run():
         page.wait_for_timeout(4000)
         series = page.locator('#cast small').all_inner_texts()
         if not LIVE: check('first visit swaps in service portraits once they load', 'Test Series' in series, f'{series}')
+        if not LIVE:
+            page.wait_for_function("() => [...document.querySelectorAll('#voiceCredits .voice-credit')].some(row => row.innerText.includes('English Test Performer'))", timeout=15000)
+            check('each selected character gets its own English dub actor credit', page.locator('#voiceCredits').inner_text().includes('English Test Performer'), page.locator('#voiceCredits').inner_text())
         if LIVE:
             real = page.evaluate("() => [...document.querySelectorAll('#cast img')].filter(i => i.src.startsWith('http') && i.naturalWidth > 0).length")
             check('real portraits load on the live site', real >= 3, f'{real} of 5: {series}')
