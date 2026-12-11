@@ -32,8 +32,9 @@ canvas#game{display:block;width:100%;height:100%;background:#54a8d9;touch-action
 .song-first,.cast-section,.voice-section{margin:0 0 13px;padding:12px;background:#0d192a;border:1px solid #263d55;border-radius:16px}
 .track-picker{margin:0 0 13px;text-align:start}
 .track-label{margin:9px 0 7px}
-#songFile{width:100%;padding:9px;background:#17283d;border:1px dashed #54718c;border-radius:10px}
-#songFile::file-selector-button{font-size:11px;padding:8px 10px}
+#songFile,#convertedFiles{width:100%;padding:9px;background:#17283d;border:1px dashed #54718c;border-radius:10px;color:#cbd5e1;font-size:11px}
+#songFile::file-selector-button,#convertedFiles::file-selector-button{font-size:11px;padding:8px 10px}
+a.convert-button{display:block;text-align:center;text-decoration:none;padding:12px;border-radius:12px;color:#fff}
 .track-divider{margin:9px 0;color:#7892aa}
 .track-url input{font-size:11px;background:#14243a}
 .track-url button{font-size:12px;min-height:40px}
@@ -186,8 +187,11 @@ ol{text-align:start;font-size:13px;padding-inline-start:22px}
         <summary>شلون راح تشتغل الأصوات داخل اللعبة؟</summary>
         <p>كل شخصية إلها نسخة غناء مقابلة. من تلتقط كرتها يتبدل صوت المغني إلى نسختها، بينما تستمر الموسيقى والإيقاع بدون انقطاع.</p>
       </details>
-      <button id="convertBtn" class="convert-button" type="button">🎚️ تحويل الأصوات الخمسة</button>
-      <p id="conversionStatus" class="sub status-note" role="status">خدمة تحويل الغناء بالذكاء الاصطناعي غير مربوطة حالياً؛ الزر يوضح ذلك ولن يدّعي تنفيذ تحويل غير حاصل.</p>
+      <a id="convertBtn" class="convert-button" href="https://colab.research.google.com/github/lelamsn96-blip/Anime-Ball-Run/blob/main/tools/Anime_Ball_Run_Android_Colab.ipynb" target="_blank" rel="noopener">☁️ افتح محوّل الأصوات السحابي</a>
+      <p id="conversionStatus" class="sub status-note" role="status">يفتح Google Colab لمعالجة الأغنية على GPU سحابي؛ جهّز أغنية وخمس عينات صوتية مرخّصاً لك استخدامها.</p>
+      <label for="convertedFiles" class="track-label">📥 استيراد ملفات الأصوات الخمسة بعد التحويل</label>
+      <input id="convertedFiles" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" multiple>
+      <p class="sub">بعد تنزيل ZIP من Colab وفك ضغطه، اختر ملفات voice_1 إلى voice_5 معاً. تُحفظ النسخ في هذا المتصفح على جهازك.</p>
     </section>
     <button class="primary" id="startBtn" data-i18n="play"></button>
     <div class="row bottom-actions">
@@ -1299,10 +1303,11 @@ $('#addCharsBtn').onclick = openCharacterPicker;
 $('#franchiseSelect').onchange = e => loadPickerFranchise(e.target.value);
 $('#confirmCharsBtn').onclick = applyPickedCharacters;
 $('#cancelPickerBtn').onclick = () => ($('#characterPicker').hidden = true);
-$('#convertBtn').onclick = () => {
-  $('#conversionStatus').textContent = 'لم يبدأ التحويل: لا توجد حالياً خدمة AI متصلة بالموقع لفصل الغناء وتحويله. لن أستبدل ذلك بأصوات اصطناعية وأصفها بأنها تحويل حقيقي.';
-  toast('تحويل الأصوات يحتاج ربط خدمة معالجة صوتية فعلية.');
-};
+$('#convertedFiles').addEventListener('change', e => {
+  const files = e.target.files;
+  if (files && files.length) void chooseConvertedFiles(files);
+  e.target.value = '';
+});
 
 $('#loadUrlBtn').onclick = chooseAudioUrl;
 $('#startBtn').onclick = () => start();
