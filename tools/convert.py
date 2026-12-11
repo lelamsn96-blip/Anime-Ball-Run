@@ -30,12 +30,21 @@ def envelope(x, sr):
 def quality(source, converted, sr=16000):
     """Compare the original vocal stem with the converted one."""
     m = min(len(source), len(converted))
-    a, b = (librosa.resample(x[:m], orig_sr=SR, target_sr=sr) for x in (source, converted))
+    # Run expensive pitch analysis on a representative 25-second excerpt rather
+    # than the entire song. Full-track pyin was the main CPU bottleneck.
+    excerpt = min(m, SR * 25)
+    start = max(0, (m - excerpt) // 2)
+    source_part = source[start:start + excerpt]
+    converted_part = converted[start:start + excerpt]
+    a, b = (librosa.resample(x, orig_sr=SR, target_sr=sr) for x in (source_part, converted_part))
     ea, eb = envelope(a, sr), envelope(b, sr)
+    usable = min(len(ea), len(eb))
+    ea, eb = ea[:usable], eb[:usable]
     lags = range(-30, 31)  # 10 ms steps
     corr = [np.corrcoef(ea[30:-30], np.roll(eb, -lag)[30:-30])[0, 1] for lag in lags]
+    corr = [float(x) if np.isfinite(x) else -1.0 for x in corr]
     best = int(np.argmax(corr))
-    f0a, f0b = (librosa.pyin(x, fmin=65, fmax=1100, sr=sr)[0] for x in (a, b))
+    f0a, f0b = (librosa.pyin(x, fmin=65, fmax=1100, sr=sr, frame_length=1024)[0] for x in (a, b))
     both = ~np.isnan(f0a) & ~np.isnan(f0b)
     cents = 1200 * np.log2(f0b[both] / f0a[both])
     cents = (cents + 600) % 1200 - 600  # an octave shift keeps the melody
@@ -73,6 +82,7 @@ def main():
     out = os.path.join(ROOT, 'assets', 'songs')
     config = json.load(open(os.path.join(ROOT, 'tools', 'voices.json')))
     manifest, report = {'songs': []}, {}
+    print('Preparing synthetic reference voices...', flush=True)
     words = transcriber()
 
     for voice in config['voices']:
@@ -80,6 +90,7 @@ def main():
         sh('espeak-ng', '-v', voice['espeak'], '-p', str(voice['pitch']), '-s', '140', '-w', voice['reference'], REFERENCE_TEXT)
 
     for song in config['songs']:
+        print('Starting song:', song['title'], flush=True)
         raw, wav = os.path.join(work, song['id'] + '.src'), os.path.join(work, song['id'] + '.wav')
         agent = 'AnimeBallRun/1.0 (https://github.com/' + os.environ.get('GITHUB_REPOSITORY', 'local') + ')'
         request = urllib.request.Request(song['source'], headers={'User-Agent': agent})
@@ -89,18 +100,24 @@ def main():
         sh(sys.executable, '-m', 'demucs', '--two-stems=vocals', '-o', os.path.join(work, 'stems'), wav)
         stems = os.path.join(work, 'stems', 'htdemucs', song['id'])
         vocals, backing = load(os.path.join(stems, 'vocals.wav')), load(os.path.join(stems, 'no_vocals.wav'))
+        print('Separated stems; transcribing source vocals...', flush=True)
         source_words = words(vocals)
         entry = {k: song[k] for k in ('id', 'title', 'artist', 'license', 'page')}
         entry['voices'] = []
         report[song['id']] = {'seconds': round(len(vocals) / SR, 1), 'source_words': len(source_words), 'voices': {}}
         for voice in config['voices']:
+            print('Converting voice:', voice['name'], flush=True)
             result = os.path.join(work, 'vc', song['id'], voice['id'])
             try:
                 sh(sys.executable, 'inference.py', '--source', os.path.join(stems, 'vocals.wav'), '--target', voice['reference'],
                    '--output', result, '--diffusion-steps', '30', '--length-adjust', '1.0', '--inference-cfg-rate', '0.7',
                    '--f0-condition', 'True', '--auto-f0-adjust', 'False', '--semi-tone-shift', str(voice['semitones']),
                    '--fp16', 'False', cwd=args.seed_vc)
-                converted = load(glob.glob(os.path.join(result, 'vc_*.wav'))[0])
+                outputs = glob.glob(os.path.join(result, 'vc_*.wav'))
+                if not outputs:
+                    raise RuntimeError('Seed-VC completed without producing a vc_*.wav file')
+                converted = load(outputs[0])
+                print('Checking timing and melody on a 25-second excerpt...', flush=True)
                 q = quality(vocals, converted)
                 q['lyrics_word_match'] = round(difflib.SequenceMatcher(None, source_words, words(converted)).ratio(), 3)
                 q['failed_checks'] = failures(q)
