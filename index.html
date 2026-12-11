@@ -691,10 +691,14 @@ function update(dt) {
   g.ball = pos;
   if (pos.wallHit && !g.wallContact) {
     g.wallContact = true;
-    spawn(pos.x, pos.y, '#fef08a', 18, 1.35, 1.05);
-    spawn(pos.x, pos.y, '#ffffff', 8, 1.1, 0.8);
+    // A clear impact response at the actual side-rail contact point.
+    spawn(pos.x, pos.y, '#fef08a', 22, 1.55, 1.15);
+    spawn(pos.x, pos.y, '#ffffff', 10, 1.25, 0.9);
     g.rings.push({x:pos.x,y:pos.y,r:7,alpha:1,color:'#fef08a'});
-    g.shakeX = (Math.random()-0.5)*9; g.shakeY = (Math.random()-0.5)*9;
+    g.squash = 1;
+    g.impact = pos.angle + pos.wallSide * Math.PI/2;
+    g.shakeX = -Math.sin(pos.angle) * pos.wallSide * 9;
+    g.shakeY = Math.cos(pos.angle) * pos.wallSide * 9;
   } else if (!pos.wallHit) g.wallContact = false;
 
   for (const p of g.pickups) {
@@ -802,6 +806,28 @@ function draw() {
   ctx.lineWidth = WIDTH;
   ctx.strokeStyle = theme.floor;
   line();
+
+  // Visible raised side rails: the ball must visibly touch these boundaries.
+  const railPoint = (index, side) => {
+    const prev = g.points[Math.max(0,index-1)], next = g.points[Math.min(g.points.length-1,index+1)];
+    const dx = next.x-prev.x, dy = next.y-prev.y, len = Math.hypot(dx,dy)||1;
+    const offset = (WIDTH/2) * side;
+    return {x:g.points[index].x-(dy/len)*offset,y:g.points[index].y+(dx/len)*offset};
+  };
+  for (const side of [-1,1]) {
+    ctx.beginPath();
+    for (let i=from;i<=to;i++) {
+      const p=railPoint(i,side);
+      if(i===from) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y);
+    }
+    ctx.lineCap=ctx.lineJoin='round';
+    ctx.strokeStyle='#0f172a';
+    ctx.lineWidth=9;
+    ctx.stroke();
+    ctx.strokeStyle=theme.rocks?'#94a3b8':'#64748b';
+    ctx.lineWidth=3;
+    ctx.stroke();
+  }
 
   for (const w of g.rings) {
     ctx.globalAlpha = Math.max(0, w.alpha);
