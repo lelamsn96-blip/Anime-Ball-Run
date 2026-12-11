@@ -486,7 +486,7 @@ const VOICES = [
   {name: 'Orbit', shift: -12, formant: 0.84},
 ];
 function sing(out, note, at, voice) {
-  const ac = audioContext(), v = VOICES[voice];
+  const ac = audioContext(), v = VOICES[voice] || VOICES[0];
   const osc = ac.createOscillator(), vibrato = ac.createOscillator(), depth = ac.createGain(), amp = ac.createGain();
   osc.type = 'sawtooth';
   osc.frequency.value = midiHz(note.midi + v.shift);
