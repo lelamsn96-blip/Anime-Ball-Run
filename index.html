@@ -95,6 +95,9 @@ ol{text-align:start;font-size:13px;padding-inline-start:22px}
     <section class="track-picker" aria-label="Choose your own song">
       <label for="songFile" class="track-label">🎵 اختر أغنيتك من الهاتف (MP3 / WAV / M4A / OGG)</label>
       <input id="songFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.flac">
+      <label for="convertedFiles" class="track-label" style="margin-top:12px">🎙️ أو ارفع نسخ الأصوات الخمس الجاهزة (اختَر الملفات الخمسة معاً)</label>
+      <input id="convertedFiles" type="file" accept="audio/mpeg,audio/*,.mp3,.wav,.m4a,.ogg" multiple>
+      <p class="sub">بعد استخراج ملف ZIP الناتج من الدفتر، حدّد ملفات anime_ball_run_voice_1 إلى voice_5 كلها. ستتبدّل النسخة الصوتية عند جمع الشخصية.</p>
       <div class="track-divider">أو رابط مباشر لملف صوتي</div>
       <div class="track-url"><input id="songUrl" type="url" inputmode="url" placeholder="https://example.com/song.mp3" autocomplete="off"><button id="loadUrlBtn" type="button">تحميل</button></div>
       <p class="sub" id="trackStatus" role="status">اختيار أغنيتك يجعلها المسار المستخدم في الجولة. الرابط يجب أن يكون مباشراً ويسمح بالوصول من المتصفح.</p>
@@ -216,7 +219,7 @@ function badge(name, color) {
 
 function makeCharacter(source) {
   const color = `hsl(${hue(source.name)} 85% 60%)`;
-  const character = {...source, color, voice: hue(source.name + source.series) % 3, fallback: badge(source.name, color)};
+  const character = {...source, color, voice: hue(source.name + source.series) % 5, fallback: badge(source.name, color)};
   character.image = new Image();
   character.src = source.img || character.fallback;
   character.image.onerror = () => {
@@ -355,6 +358,7 @@ async function playClip(name) {
 const recentTracks = store.get('recentTracks', []);
 let converted = [], online = [];
 let selectedTrack = null;
+let selectedConvertedTrack = null;
 const MAX_UPLOAD_BYTES = 40 * 1024 * 1024;
 const setTrackStatus = message => { $('#trackStatus').textContent = message; };
 function makeUserTrack(decoded, title, sourceLabel) {
@@ -365,8 +369,63 @@ function makeUserTrack(decoded, title, sourceLabel) {
   if (beats.length < 8) throw new Error('لم أستطع استخراج إيقاع واضح من هذا الملف.');
   return {id:'user:'+title+':'+decoded.duration,title,artist:sourceLabel,license:'ملفك الشخصي · تشغيل أصلي',kind:'original',buffers:[decoded],beats,duration:decoded.duration};
 }
+async function compactVoiceBuffer(input) {
+  // Keep five full-length tracks lighter on Android: mono 22.05 kHz is enough for game playback.
+  const rate = 22050;
+  const offline = new OfflineAudioContext(1, Math.ceil(input.duration * rate), rate);
+  const source = offline.createBufferSource();
+  source.buffer = input;
+  source.connect(offline.destination);
+  source.start(0);
+  return offline.startRendering();
+}
+
+async function chooseConvertedFiles(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  try {
+    if (files.length !== 5) throw new Error('لازم تختار 5 ملفات صوتية بالضبط.');
+    if (files.some(f => f.size > MAX_UPLOAD_BYTES)) throw new Error('أحد الملفات أكبر من 40MB.');
+    const numbered = files.map(file => ({file, match:file.name.match(/voice[_ -]?([1-5])/i)}));
+    if (numbered.every(x => x.match) && new Set(numbered.map(x => Number(x.match[1]))).size === 5) {
+      numbered.sort((a,b) => Number(a.match[1]) - Number(b.match[1]));
+    } else {
+      numbered.sort((a,b) => a.file.name.localeCompare(b.file.name, undefined, {numeric:true}));
+    }
+    setTrackStatus('جارٍ تحميل وضغط النسخ الصوتية الخمس للذاكرة…');
+    const buffers = [];
+    for (let i = 0; i < numbered.length; i++) {
+      const file = numbered[i].file;
+      const decoded = await audioContext().decodeAudioData(await file.arrayBuffer());
+      if (decoded.duration < 8 || decoded.duration > 600) throw new Error(file.name + ': مدة الملف يجب أن تكون بين 8 ثوانٍ و10 دقائق.');
+      buffers.push(await compactVoiceBuffer(decoded));
+      setTrackStatus('تم تجهيز الصوت ' + (i + 1) + ' من 5…');
+    }
+    const durations = buffers.map(b => b.duration);
+    if (Math.max(...durations) - Math.min(...durations) > 2.5) {
+      throw new Error('مدد الملفات الخمسة مختلفة كثيراً. استخدم النسخ الناتجة من الأغنية نفسها.');
+    }
+    const beats = detectBeats(buffers[0].getChannelData(0), buffers[0].sampleRate);
+    if (beats.length < 8) throw new Error('تعذر تحليل إيقاع النسخة الصوتية الأولى.');
+    const title = selectedTrack?.title || 'أغنيتي المحوّلة';
+    selectedConvertedTrack = {
+      id:'converted:'+title+':'+Date.now(), title, artist:'خمس نسخ صوتية محوّلة',
+      license:'ملفات صوتية أضفتها بنفسك', kind:'converted', buffers, beats,
+      duration:Math.min(...durations),
+      voices:Array.from({length:5},(_,i)=>({name:'Voice '+(i+1)}))
+    };
+    upcoming = Promise.resolve(selectedConvertedTrack);
+    setTrackStatus('تم تجهيز الأصوات الخمسة. عند بدء اللعب ستتبدّل النسخة الصوتية مع الشخصية التي تجمعها.');
+  } catch (error) {
+    selectedConvertedTrack = null;
+    upcoming = selectedTrack ? Promise.resolve(selectedTrack) : null;
+    setTrackStatus('تعذر تجهيز الأصوات الخمسة: ' + (error.message || 'صيغة غير مدعومة.'));
+  }
+}
+
 async function chooseAudioFile(file) {
   if (!file) return;
+  selectedConvertedTrack = null;
   if (file.size > MAX_UPLOAD_BYTES) {
     setTrackStatus('حجم الملف أكبر من 40MB. اختر نسخة صوتية مضغوطة أصغر.');
     $('#songFile').value = '';
@@ -396,6 +455,7 @@ async function chooseAudioUrl() {
     if (!blob.type.startsWith('audio/') && !/\.(mp3|wav|m4a|ogg|aac|flac)(?:$|[?#])/i.test(url)) throw new Error('الرابط لا يبدو أنه يشير إلى ملف صوتي مباشر.');
     const decoded = await audioContext().decodeAudioData(await blob.arrayBuffer());
     const title = decodeURIComponent(url.split('/').pop().split(/[?#]/)[0] || 'أغنية من الرابط');
+    selectedConvertedTrack = null;
     selectedTrack = makeUserTrack(decoded,title,'رابط صوتي');
     upcoming = Promise.resolve(selectedTrack);
     setTrackStatus('تم تجهيز «'+selectedTrack.title+'». ستُشغّل الموسيقى الأصلية كاملة. تحويل الغناء للشخصيات الخمس يحتاج خدمة تحويل صوتية غير متاحة حالياً.');
@@ -448,8 +508,8 @@ async function builtIn() {
 }
 
 async function prepareTrack() {
-  // Uploaded or directly linked personal audio always takes priority. Without one,
-  // use an explicitly generated demo rather than silently substituting a stock song.
+  // Five prepared voice mixes take priority, followed by the original user song.
+  if (selectedConvertedTrack) return selectedConvertedTrack;
   if (selectedTrack) return selectedTrack;
   return builtIn();
 }
@@ -883,6 +943,7 @@ function toMenu() {
 
 /* ───────────── buttons and settings ───────────── */
 $('#songFile').addEventListener('change', e => chooseAudioFile(e.target.files?.[0]));
+$('#convertedFiles').addEventListener('change', e => chooseConvertedFiles(e.target.files));
 $('#loadUrlBtn').onclick = chooseAudioUrl;
 $('#startBtn').onclick = () => start();
 $('#rerollBtn').onclick = () => { rollCast(); loadCasts(2); };
