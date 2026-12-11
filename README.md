@@ -7,9 +7,10 @@ A top-down anime rhythm game for phone browsers: a portrait ball runs a winding 
 ## Your own music
 
 - Choose an MP3/WAV/M4A/OGG file from your Android phone, or paste a direct audio-file URL that allows browser CORS access. The original file is decoded locally in the browser.
-- To prepare five alternate singing voices, use the [Kaggle five-voice notebook](tools/Anime_Ball_Run_Five_Voice_Colab.ipynb). It needs one song only: it generates five original synthetic reference voices automatically, separates vocals, converts the vocal stem with Seed-VC, and mixes each result with the same instrumental.
-- You do not need to provide five voice samples. The generated references are synthetic speech presets, not professional singing voices; the final conversions may sound synthetic and must be listened to before use.
-- Free Kaggle GPU access is not guaranteed, and this notebook has not yet been verified in a live Kaggle GPU session. Download and extract its ZIP, then select the five finished `anime_ball_run_voice_1.mp3` through `anime_ball_run_voice_5.mp3` files together once. The game caches them locally on that browser/device for later sessions.
+- **Android cloud conversion:** open the [Android Google Colab notebook](https://colab.research.google.com/github/lelamsn96-blip/Anime-Ball-Run/blob/main/tools/Anime_Ball_Run_Android_Colab.ipynb) from your phone. The cloud GPU separates the song, converts the vocal stem into five supplied reference voices with Seed-VC, and remixes each voice over the same instrumental.
+- Upload one song plus five clean short reference clips named `voice1` through `voice5`. Use only voices you have permission to use; public English dub credits do not grant permission to reproduce a performer's voice. Results are not guaranteed to sound identical to the references.
+- Free Colab GPU access is not guaranteed, and the notebook has not yet been verified in a live GPU session. Download and extract its ZIP, then choose the five `anime_ball_run_voice_1.mp3` through `anime_ball_run_voice_5.mp3` files together in the game's **Import five converted tracks** picker. The game caches them locally in that browser/device.
+- The older [Kaggle synthetic-reference notebook](tools/Anime_Ball_Run_Five_Voice_Colab.ipynb) remains available for testing the pipeline without uploading voice references.
 - Use only songs you have rights to process. The notebook runs in a temporary Kaggle runtime; files are not uploaded to this repository by the notebook.
 
 ## How it plays
