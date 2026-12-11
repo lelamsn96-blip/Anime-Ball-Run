@@ -1,18 +1,18 @@
 PASS menu shows five portraits, none blank
-PASS real portraits load on the live site  [5 of 5: ['Disney', 'One-Punch Man', 'Frieren: Beyond Journey’s End', 'Rurouni Kenshin', 'Rurouni Kenshin']]
-PASS a round starts with music clock running  [Azure Blade]
-PASS automatic run collects character orbs  [{'pickups': 1}]
-FAIL path winds (heading keeps changing)  [[0.4, -1.4, -2.4, -2.4, -2.4, -2.4, -2.4, -2.4, -2.4, -2.4, -2.4, -2.4, -2.4, -2.4]]
-FAIL pickups collected by collision and singer changes  [1 collected]
-PASS ball follows the path  [43px from last corner]
-PASS pause freezes the song clock  [14.48 -> 14.48]
+PASS real portraits load on the live site  [5 of 5: ['Fire Force', 'Fire Force', 'Death Note', 'Death Note', 'One-Punch Man']]
+PASS a round starts with music clock running  [Thunder Spirit]
+PASS automatic run collects character orbs  [{'pickups': 3}]
+PASS path winds (heading keeps changing)  [[-1.5, -0.4, 0.7, -0.8, -2.3, 0.7, -1.2, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4]]
+PASS pickups collected by collision and singer changes  [3 collected]
+PASS ball follows the path  [201px from last corner]
+PASS pause freezes the song clock  [14.69 -> 14.69]
 PASS resume continues from the same place
 PASS automatic movement continues without taps or game-over penalties
-Traceback (most recent call last):
-  File "/home/runner/work/Anime-Ball-Run/Anime-Ball-Run/tests/e2e.py", line 195, in <module>
-    run()
-    ~~~^^
-  File "/home/runner/work/Anime-Ball-Run/Anime-Ball-Run/tests/e2e.py", line 116, in run
-    check('restart replays the same song from zero', s['title'] == title and s['run']['score'] == 0 and s['time'] < 2)
-                                                                             ~~~~~~~~^^^^^^^^^
-KeyError: 'score'
+PASS restart replays the same song from zero
+PASS next button changes track  [Silver Spirit]
+PASS menu button returns to menu
+FAIL legacy five-file upload control removed
+FAIL no JavaScript errors  [Cannot read properties of undefined (reading 'shift')]
+PASS no broken requests for our own files
+external requests that failed: 0
+2 failed
