@@ -20,21 +20,23 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Check game JavaScript syntax
+      - name: Check game JavaScript
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import re
-          html = Path('index.html').read_text()
-          match = re.search(r'<script type="module">(.*?)</script>', html, re.S)
+          match = re.search(r'<script type="module">(.*?)</script>', Path('index.html').read_text(), re.S)
           if not match:
               raise SystemExit('Module script not found')
           Path('/tmp/game-check.mjs').write_text(match.group(1))
           PY
           node --check /tmp/game-check.mjs
+          node tests/core.test.mjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
@@ -46,3 +48,27 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+
+  live-test:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      SHOTS: /tmp/shots
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check external links
+        run: node tools/check_links.mjs 2>&1 | tee links.log
+      - name: Play the deployed game
+        run: |
+          set -o pipefail
+          pip install -q playwright
+          playwright install --with-deps chromium > /dev/null
+          sleep 20
+          python3 tests/e2e.py "${{ needs.deploy.outputs.url }}" 2>&1 | tee live-test.log
+      - name: Publish results
+        if: always()
+        run: sh tools/publish_results.sh live links.log live-test.log /tmp/shots/*.png

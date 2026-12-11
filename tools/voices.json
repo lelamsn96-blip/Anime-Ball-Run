@@ -1,0 +1,17 @@
+{
+  "songs": [
+    {
+      "id": "flutter-by-butterfly",
+      "title": "Flutter By Butterfly",
+      "artist": "Josh Woodward",
+      "license": "CC BY 3.0 US (vocals changed by AI voice conversion)",
+      "page": "https://commons.wikimedia.org/wiki/File:Josh_Woodward_-_The_Simple_Life,_Part_2_-_02_-_Flutter_By_Butterfly.ogg",
+      "source": "https://commons.wikimedia.org/wiki/Special:FilePath/Josh_Woodward_-_The_Simple_Life,_Part_2_-_02_-_Flutter_By_Butterfly.ogg"
+    }
+  ],
+  "voices": [
+    {"id": "spark", "name": "Spark", "espeak": "en-us+f3", "pitch": 75, "semitones": 12},
+    {"id": "ember", "name": "Ember", "espeak": "en-us+f2", "pitch": 45, "semitones": 0},
+    {"id": "granite", "name": "Granite", "espeak": "en-us+m7", "pitch": 20, "semitones": 0}
+  ]
+}

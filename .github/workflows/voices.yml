@@ -1,0 +1,58 @@
+name: Prepare converted singing voices
+
+on:
+  push:
+    branches: [main]
+    paths: [tools/convert.py, tools/voices.json, .github/workflows/voices.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: voices
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install tools
+        run: |
+          set -eo pipefail
+          {
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq espeak-ng ffmpeg libportaudio2
+            git clone --depth 1 https://github.com/Plachtaa/seed-vc "$RUNNER_TEMP/seed-vc"
+            pip install -q torch==2.4.0 torchvision==0.19.0 torchaudio==2.4.0 --index-url https://download.pytorch.org/whl/cpu
+            grep -vE '^(--|torch)' "$RUNNER_TEMP/seed-vc/requirements.txt" > "$RUNNER_TEMP/req.txt"
+            pip install -q -r "$RUNNER_TEMP/req.txt" demucs soundfile
+          } 2>&1 | tee install.log
+      - name: Convert and check
+        run: |
+          set -o pipefail
+          python3 tools/convert.py --seed-vc "$RUNNER_TEMP/seed-vc" 2>&1 | tee convert.log
+      - name: Publish the report
+        if: always()
+        run: |
+          if [ -f install.log ]; then tail -c 60000 install.log > install-tail.log; fi
+          if [ -f convert.log ]; then tail -c 120000 convert.log > convert-tail.log; fi
+          sh tools/publish_results.sh voices install-tail.log convert-tail.log /tmp/voice-work/report.json /tmp/voice-work/*.png assets/songs/manifest.json
+      - name: Save finished songs and redeploy
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add assets/songs
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Add converted singing tracks that passed the checks"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh workflow run pages.yml --ref main
