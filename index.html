@@ -67,6 +67,18 @@ canvas#game{display:block;width:100%;height:100%;background:#54a8d9;touch-action
 .character-option span{min-width:0;font-size:10px;font-weight:700;overflow-wrap:anywhere}
 .picker-footer{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0 2px;background:#1e293b;font-size:12px;color:#bae6fd}
 .picker-footer button{background:#0369a1;font-weight:800}
+.voice-credit-box{margin:9px 0 0;padding:10px;background:#101f32;border:1px solid #2c4965;border-radius:12px;text-align:start}
+.voice-credit-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;color:#bae6fd}
+.voice-credit-title small{font-size:9px;font-weight:500;color:#91a9c0}
+.voice-credit-list{display:grid;gap:6px;margin-top:8px}
+.voice-credit{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;background:#172b40;border-radius:9px;font-size:10px}
+.voice-credit>div{min-width:0}
+.voice-credit b,.voice-credit small{display:block;overflow-wrap:anywhere}
+.voice-credit b{font-size:11px;color:#f8fafc}
+.voice-credit small{margin-top:2px;color:#9db4ca}
+.voice-credit a{flex:none;color:#7dd3fc;text-decoration:underline;font-size:10px}
+.voice-credit.pending{color:#fbbf24}
+.voice-credit.missing{color:#cbd5e1}
 @media(max-width:360px){.card img{width:40px;height:40px}.card b{font-size:9px}.menu-brand h1{font-size:18px}}
 
 @keyframes pop{from{transform:translateY(14px);opacity:0}}
@@ -159,6 +171,10 @@ ol{text-align:start;font-size:13px;padding-inline-start:22px}
         <button id="rerollBtn" type="button">🎲 عشوائي</button>
       </div>
       <p class="sub" id="libInfo"></p>
+      <div class="voice-credit-box">
+        <div class="voice-credit-title"><span>🎙️ مؤدو الأصوات الإنجليزية</span><small>لكل شخصية على حدة</small></div>
+        <div id="voiceCredits" class="voice-credit-list" aria-live="polite"></div>
+      </div>
     </section>
     <section class="voice-section">
       <div class="section-head"><span class="step">03</span><div><b>أصوات الشخصيات</b><small>توضيح حالة التحويل الصوتي</small></div></div>
@@ -225,7 +241,7 @@ ol{text-align:start;font-size:13px;padding-inline-start:22px}
 
 <script type="module">
 import {SPEED, WIDTH, BALL, PICKUP, rng, pickFresh, detectBeats, cornerTimes, buildPath, ballAt, makePickup, pickupCrossed, newRun, makeSong} from './core.js';
-import {FRANCHISES, ROSTER, GUEST_ROSTER, GUEST_URL, addGuestImages, ANILIST, CAST_QUERY, castFrom} from './data.js';
+import {FRANCHISES, ROSTER, GUEST_ROSTER, GUEST_URL, addGuestImages, ANILIST, CAST_QUERY, VOICE_ACTOR_QUERY, castFrom} from './data.js';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -344,6 +360,84 @@ function renderCast() {
       Object.assign(document.createElement('small'), {textContent:c.series,dir:'auto'}));
     return card;
   }));
+  renderEnglishVoiceCredits();
+}
+const englishVoiceCreditCache = new Map();
+function normalizeCreditName(value) {
+  return String(value || '').normalize('NFKC').toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, '');
+}
+async function fetchEnglishVoiceActors(series) {
+  if (!englishVoiceCreditCache.has(series)) {
+    const request = getJson(ANILIST, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({query: VOICE_ACTOR_QUERY, variables: {s: series}})
+    }).then(json => {
+      const media = json.data?.Media;
+      return {
+        id: media?.id || null,
+        title: media?.title?.english || media?.title?.romaji || series,
+        edges: media?.characters?.edges || []
+      };
+    });
+    englishVoiceCreditCache.set(series, request);
+  }
+  return englishVoiceCreditCache.get(series);
+}
+async function renderEnglishVoiceCredits() {
+  const root = $('#voiceCredits');
+  if (!root) return;
+  if (!cast.length) {
+    root.textContent = 'أضف شخصيات حتى نبحث عن مؤدي كل واحدة.';
+    return;
+  }
+  const snapshot = cast.slice();
+  root.replaceChildren(...snapshot.map(character => {
+    const row = document.createElement('div');
+    row.className = 'voice-credit pending';
+    row.dataset.character = charKey(character);
+    const info = document.createElement('div');
+    const name = Object.assign(document.createElement('b'), {textContent: character.name});
+    const status = Object.assign(document.createElement('small'), {textContent: 'جارٍ البحث عن مؤدي النسخة الإنجليزية…'});
+    info.append(name,status);
+    row.append(info);
+    return row;
+  }));
+  await Promise.all(snapshot.map(async character => {
+    const row = [...root.children].find(node => node.dataset.character === charKey(character));
+    if (!row) return;
+    const status = row.querySelector('small');
+    try {
+      const result = await fetchEnglishVoiceActors(character.series);
+      const match = result.edges.find(edge =>
+        normalizeCreditName(edge.node?.name?.full) === normalizeCreditName(character.name)
+      );
+      const actors = (match?.voiceActors || []).filter(actor =>
+        String(actor.languageV2 || '').toUpperCase() === 'ENGLISH' && actor.name?.full
+      );
+      row.classList.remove('pending');
+      if (!actors.length) {
+        row.classList.add('missing');
+        status.textContent = 'لم يظهر مؤدٍ إنجليزي لهذه الشخصية في سجل AniList.';
+        return;
+      }
+      status.textContent = actors.map(actor => actor.name.full).join(' / ') + ' · English dub';
+      if (result.id) {
+        const link = document.createElement('a');
+        link.href = 'https://anilist.co/anime/' + encodeURIComponent(result.id);
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'المصدر';
+        row.append(link);
+      }
+    } catch {
+      row.classList.remove('pending');
+      row.classList.add('missing');
+      status.textContent = 'تعذّر جلب بيانات المؤدي حالياً؛ لم نخمن اسماً بديلاً.';
+    }
+  }));
+  // Ignore stale results if the user changed the lineup while requests were running.
+  if (snapshot.length !== cast.length || snapshot.some((item,index) => charKey(item) !== charKey(cast[index]))) return;
 }
 let pickerSelected = [];
 let pickerPool = [];
