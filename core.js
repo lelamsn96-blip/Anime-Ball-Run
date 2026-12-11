@@ -138,7 +138,7 @@ export function ballAt(points, t, hint = 0) {
 }
 
 export function newRun() {
-  return { score: 0, combo: 0, maxCombo: 0, perfect: 0, good: 0, miss: 0, health: 100 };
+  return { score: 0, combo: 0, maxCombo: 0, perfect: 0, good: 0, miss: 0 };
 }
 
 export function apply(run, verdict) {
