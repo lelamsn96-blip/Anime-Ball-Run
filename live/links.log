@@ -10,13 +10,13 @@ OK   200 cors=* Mickey Mouse https://thumb.wikimedia.org/wikipedia/commons/thumb
 OK   200 cors=* Donald Duck https://upload.wikimedia.org/wikipedia/en/a/a5/Donald_Duck_angry_transparent_background.png?utm_source=en.wiki
 OK   200 cors=* Shrek https://upload.wikimedia.org/wikipedia/en/4/4d/Shrek_%28character%29.png?utm_source=en.wikipedia.org&utm_campa
 OK   200 cors=* AniList Naruto https://graphql.anilist.co
-   Naruto 25 characters, e.g. Itachi Uchiha, Kakashi Hatake, Naruto Uzumaki
+   Naruto 15 characters, e.g. Itachi Uchiha, Kakashi Hatake, Naruto Uzumaki
 OK   200 cors=https://lelamsn96-blip.github.io portrait https://s4.anilist.co/file/anilistcdn/character/large/b14-9Kb1E5oel1ke.png
 OK   200 cors=* AniList JoJo's Bizarre Adventure https://graphql.anilist.co
    JoJo's Bizarre Adventure 13 characters, e.g. Joseph Joestar, Joutarou Kuujou, Dio Brando
 OK   200 cors=https://lelamsn96-blip.github.io portrait https://s4.anilist.co/file/anilistcdn/character/large/b6356-RImEfUfHpC58.png
 OK   200 cors=* AniList Solo Leveling https://graphql.anilist.co
-   Solo Leveling 25 characters, e.g. Jin-U Seong, Hae-In Cha, Narrator
+   Solo Leveling 14 characters, e.g. Jin-U Seong, Hae-In Cha, Igris
 OK   200 cors=https://lelamsn96-blip.github.io portrait https://s4.anilist.co/file/anilistcdn/character/large/b129928-BCEjVaP0AQSw.png
 OK   200 cors=* Commons search https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrl
 Josh Woodward results 50 usable 47 sample duration 83.03600907029478
