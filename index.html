@@ -329,8 +329,7 @@ function rollCast() {
   store.set('recentChars', recentChars);
   cast = chosen;
   renderCast();
-}}
-
+}
 
 function renderCast() {
   $('#cast').replaceChildren(...cast.map(c => {
