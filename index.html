@@ -379,6 +379,9 @@ async function fetchEnglishVoiceActors(series) {
         title: media?.title?.english || media?.title?.romaji || series,
         edges: media?.characters?.edges || []
       };
+    }).catch(error => {
+      englishVoiceCreditCache.delete(series);
+      throw error;
     });
     englishVoiceCreditCache.set(series, request);
   }
