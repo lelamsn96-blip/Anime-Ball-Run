@@ -7,10 +7,10 @@ A top-down anime rhythm game for phone browsers: a portrait ball runs a winding 
 ## Your own music
 
 - Choose an MP3/WAV/M4A/OGG file from your Android phone, or paste a direct audio-file URL that allows browser CORS access. The original file is decoded locally in the browser.
-- To switch between five converted singing voices during a run, first prepare five full-song mixes with the [Kaggle five-voice notebook](tools/Anime_Ball_Run_Five_Voice_Colab.ipynb). It separates vocals, converts them with Seed-VC, and mixes each converted vocal with the same instrumental.
-- Add one song and five consented voice-reference clips (`voice1` through `voice5`) to a private Kaggle Dataset, attach it to a Kaggle Notebook with GPU enabled, and run the notebook cells from top to bottom. Free GPU access is not guaranteed; the notebook has not yet been verified in a live Kaggle GPU session.
-- Download and extract the resulting ZIP on your phone. In the game, choose all five files named `anime_ball_run_voice_1.mp3` through `anime_ball_run_voice_5.mp3` in the five-voice upload field. The game prepares the five tracks locally and crossfades between them when you collect characters.
-- Use only songs you have rights to process and voice references you own or have explicit permission to use. Do not imitate an actor or celebrity without consent. The Kaggle notebook processes files in its temporary runtime; review the model's license before redistribution.
+- To prepare five alternate singing voices, use the [Kaggle five-voice notebook](tools/Anime_Ball_Run_Five_Voice_Colab.ipynb). It needs one song only: it generates five original synthetic reference voices automatically, separates vocals, converts the vocal stem with Seed-VC, and mixes each result with the same instrumental.
+- You do not need to provide five voice samples. The generated references are synthetic speech presets, not professional singing voices; the final conversions may sound synthetic and must be listened to before use.
+- Free Kaggle GPU access is not guaranteed, and this notebook has not yet been verified in a live Kaggle GPU session. Download and extract its ZIP, then select the five finished `anime_ball_run_voice_1.mp3` through `anime_ball_run_voice_5.mp3` files in the game's five-track upload field.
+- Use only songs you have rights to process. The notebook runs in a temporary Kaggle runtime; files are not uploaded to this repository by the notebook.
 
 ## How it plays
 - The ball moves by itself. Tap (or press Space) as it hits a wall: Perfect ±70 ms, Good ±140 ms, otherwise Miss. Misses drain health.
