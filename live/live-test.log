@@ -1,15 +1,15 @@
 PASS menu shows five portraits, none blank
-PASS real portraits load on the live site  [5 of 5: ['Chainsaw Man', 'Chainsaw Man', 'Pokémon', 'Naruto: Shippuden', 'Naruto: Shippuden']]
-PASS a round starts with music clock running  [Azure Voyage]
+PASS real portraits load on the live site  [5 of 5: ['Overlord', 'Overlord', 'Sailor Moon', 'The Disastrous Life of Saiki K.', 'Sailor Moon']]
+PASS a round starts with music clock running  [Frozen Dawn]
 PASS automatic run collects character orbs  [{'pickups': 6}]
-PASS path winds (heading keeps changing)  [[-2.4, -2.4, -1.8, 2.9, 2.6, 1.3, -2.4, 2.5, 0.2, -3.1, 2.0, 1.9, 3.0, 1.4]]
+PASS path winds (heading keeps changing)  [[2.1, -2.5, -1.3, 3.0, -3.1, -1.6, -3.1, -2.7, 0.4, -1.2, -2.8, -2.7, 2.4, -2.5]]
 PASS pickups collected by collision and singer changes  [6 collected]
-PASS ball follows the path  [4px from last corner]
-PASS pause freezes the song clock  [15.33 -> 15.33]
+PASS ball follows the path  [194px from last corner]
+PASS pause freezes the song clock  [15.29 -> 15.29]
 PASS resume continues from the same place
 PASS automatic movement continues without taps or game-over penalties
 PASS restart replays the same song from zero
-PASS next button changes track  [Golden Echo]
+PASS next button changes track  [Frozen Echo]
 PASS menu button returns to menu
 FAIL legacy five-file upload control removed
 PASS no JavaScript errors
