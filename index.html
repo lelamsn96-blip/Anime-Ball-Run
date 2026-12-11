@@ -242,7 +242,12 @@ function rollCast() {
     const guests = GUEST_ROSTER.filter(g => g.img);
     const pool = !loaded.length ? ROSTER : guests.length && Math.random() < 0.15 ? guests : loaded[Math.floor(Math.random() * loaded.length)];
     const c = pickFresh(pool, recentChars, charKey, 120);
-    if (!taken.has(c.name)) { taken.add(c.name); chosen.push(makeCharacter(c)); }
+    if (!taken.has(c.name)) {
+      taken.add(c.name);
+      const character = makeCharacter(c);
+      character.voice = chosen.length; // each of the five collected characters maps to its own voice slot
+      chosen.push(character);
+    }
   }
   store.set('recentChars', recentChars);
   cast = chosen;
