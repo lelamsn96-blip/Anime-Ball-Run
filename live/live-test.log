@@ -1,15 +1,15 @@
 PASS menu shows five portraits, none blank
-PASS real portraits load on the live site  [5 of 5: ['Fire Force', 'Shrek', 'Fire Force', 'Cyberpunk: Edgerunners', 'Code Geass: Rozé of the Recapture']]
-PASS a round starts with music clock running  [Josh Woodward - 07 - My Favorite Regret]
-PASS on-beat taps score  [{'score': 7686, 'combo': 21, 'maxCombo': 21, 'perfect': 21, 'good': 0, 'miss': 0, 'health': 100}]
-PASS path winds (heading keeps changing)  [[-1.1, -2.6, 0.8, -0.3, 1.5, 1.1, -0.9, -1.1, -1.0, -1.1, 0.8, 1.0, 2.9, 1.9]]
-PASS pickups collected by collision and singer changes  [8 collected]
-PASS ball follows the path  [23px from last corner]
-PASS pause freezes the song clock  [14.21 -> 14.21]
+PASS real portraits load on the live site  [5 of 5: ['Hunter x Hunter', 'Hawk no Onayami Soudanshitsu Special', 'Dragon Ball Super', 'Hunter x Hunter', 'Hunter x Hunter']]
+PASS a round starts with music clock running  [Josh Woodward - The Simple Life, Part 1 - 09 - The Bottom]
+PASS on-beat taps score  [{'score': 5616, 'combo': 16, 'maxCombo': 16, 'perfect': 16, 'good': 0, 'miss': 0, 'health': 100}]
+PASS path winds (heading keeps changing)  [[-1.6, 0.3, 1.5, -0.1, -0.4, -2.4, 2.4, -1.8, -1.1, -2.3, -1.2, 0.2, 0.1, 1.7]]
+PASS pickups collected by collision and singer changes  [5 collected]
+PASS ball follows the path  [125px from last corner]
+PASS pause freezes the song clock  [14.20 -> 14.20]
 PASS resume continues from the same place
 PASS missing every beat ends in game over
 PASS restart replays the same song from zero
-PASS next button changes track  [Josh Woodward - Dirty Wings - 05 - The Vagabond]
+PASS next button changes track  [Blipotron (ISRC USUAN1100514)]
 PASS menu button returns to menu
 PASS high score saved
 PASS no JavaScript errors
