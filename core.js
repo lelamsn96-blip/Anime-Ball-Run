@@ -142,47 +142,7 @@ export function ballAt(points, t, hint = 0) {
 }
 
 export function newRun() {
-  return { score: 0, combo: 0, maxCombo: 0, perfect: 0, good: 0, miss: 0 };
-}
-
-export function apply(run, verdict) {
-  run[verdict]++;
-  if (verdict === 'miss') {
-    run.combo = 0;
-  } else {
-    run.combo++;
-    run.maxCombo = Math.max(run.maxCombo, run.combo);
-    run.score += Math.round((verdict === 'perfect' ? 300 : 100) * (1 + Math.min(run.combo, 50) / 50));
-  }
-  return run;
-}
-
-// `notes` is a list of { t, done }. Returns 'perfect' | 'good' | null (a stray tap).
-export function judgeTap(notes, t) {
-  let hit = null;
-  for (const note of notes) {
-    if (note.done) continue;
-    if (note.t - t > GOOD) break;
-    if (Math.abs(note.t - t) <= GOOD) { hit = note; break; }
-  }
-  if (!hit) return null;
-  hit.done = true;
-  return Math.abs(hit.t - t) <= PERFECT ? 'perfect' : 'good';
-}
-
-// Notes that can no longer be hit.
-export function expire(notes, t) {
-  let missed = 0;
-  for (const note of notes) {
-    if (note.t + GOOD >= t) break;
-    if (!note.done) { note.done = true; missed++; }
-  }
-  return missed;
-}
-
-export function accuracy(run) {
-  const total = run.perfect + run.good + run.miss;
-  return total ? Math.round((100 * (run.perfect + run.good * 0.6)) / total) : 0;
+  return { pickups: 0 };
 }
 
 const STYLES = [
