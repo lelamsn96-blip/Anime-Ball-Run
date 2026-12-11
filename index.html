@@ -436,7 +436,7 @@ async function chooseAudioFile(file) {
     const decoded = await audioContext().decodeAudioData(await file.arrayBuffer());
     selectedTrack = makeUserTrack(decoded, file.name.replace(/\.[^.]+$/, ''), 'من الهاتف');
     upcoming = Promise.resolve(selectedTrack);
-    setTrackStatus('تم تجهيز «'+selectedTrack.title+'» ('+Math.floor(decoded.duration/60)+':'+String(Math.floor(decoded.duration%60)).padStart(2,'0')+'). ستُشغّل الموسيقى الأصلية كاملة. تحويل الغناء للشخصيات الخمس يحتاج خدمة تحويل صوتية غير متاحة حالياً.');
+    setTrackStatus('تم تجهيز «'+selectedTrack.title+'» ('+Math.floor(decoded.duration/60)+':'+String(Math.floor(decoded.duration%60)).padStart(2,'0')+'). ستُشغّل الموسيقى الأصلية كاملة. لربط الأصوات المحوّلة، ارفع ملفات النسخ الخمسة في الحقل التالي بعد تجهيزها.');
   } catch (error) {
     selectedTrack = null; upcoming = null;
     setTrackStatus('تعذر قراءة الملف: '+(error.message || 'صيغة غير مدعومة على هذا المتصفح.'));
