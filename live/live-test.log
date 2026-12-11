@@ -1,18 +1,18 @@
 PASS menu shows five portraits, none blank
-PASS a round starts with music clock running  [Kevin MacLeod - 04 - Impact intermezzo]
-PASS on-beat taps score  [{'score': 6426, 'combo': 18, 'maxCombo': 18, 'perfect': 18, 'good': 0, 'miss': 0, 'health': 100}]
-PASS path winds (heading keeps changing)  [[-2.1, -0.9, -3.0, -2.9, 2.7, 2.1, -2.2, 2.5, -2.1, -0.1, -2.1, -2.1, 2.3, -0.7]]
-PASS pickups collected by collision and singer changes  [6 collected]
-PASS ball follows the path  [124px from last corner]
-PASS pause freezes the song clock  [14.26 -> 14.26]
+PASS real portraits load on the live site  [5 of 5: ['Kaiju No. 8', 'Kaiju No. 8', 'Kaiju No. 8', 'Kaiju No. 8', 'Kaiju No. 8']]
+PASS a round starts with music clock running  [Josh Woodward - The Simple Life, Part 2 - 07 - Good To Go]
+PASS on-beat taps score  [{'score': 5616, 'combo': 16, 'maxCombo': 16, 'perfect': 16, 'good': 0, 'miss': 0, 'health': 100}]
+PASS path winds (heading keeps changing)  [[-1.5, -0.0, -1.2, -1.1, 0.1, 2.1, 1.9, 0.7, 1.9, 2.2, 2.2, 2.7, -2.4, -1.2]]
+PASS pickups collected by collision and singer changes  [5 collected]
+PASS ball follows the path  [296px from last corner]
+PASS pause freezes the song clock  [14.22 -> 14.22]
 PASS resume continues from the same place
 PASS missing every beat ends in game over
 PASS restart replays the same song from zero
-PASS next button changes track  [What You Want (version 2) (ISRC USUAN1100627)]
+PASS next button changes track  [Fireflies and Stardust (ISRC USUAN1600061)]
 PASS menu button returns to menu
 PASS high score saved
 PASS no JavaScript errors
 PASS no broken requests for our own files
-external requests that failed: 1
-   https://api.jikan.moe/v4/anime?limit=1&q=That%20Time%20I%20Got%20Reincarnated%20as%20a%20Slime
+external requests that failed: 0
 0 failed

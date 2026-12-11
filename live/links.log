@@ -1,14 +1,23 @@
-OK   200 cors=* Pikachu https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png
-BAD  404 cors=* SpongeBob https://upload.wikimedia.org/wikipedia/en/3/3b/SpongeBob_SquarePants_character.svg
-BAD  404 cors=* Patrick Star https://upload.wikimedia.org/wikipedia/en/3/33/Patrick_Star.svg
-BAD  404 cors=* Squidward https://upload.wikimedia.org/wikipedia/en/8/8f/Squidward_Tentacles.svg
-BAD  404 cors=* Mr. Krabs https://upload.wikimedia.org/wikipedia/en/f/f8/Mr._Krabs.svg
-OK   200 cors=* Mario https://upload.wikimedia.org/wikipedia/en/5/5c/Mario_by_Shigehisa_Nakaue.png
-BAD  404 cors=* Sonic https://upload.wikimedia.org/wikipedia/en/2/2d/Sonic_the_Hedgehog_Modern.png
-BAD  404 cors=* Mickey Mouse https://upload.wikimedia.org/wikipedia/en/d/d4/Mickey_Mouse.png
-BAD  404 cors=* Donald Duck https://upload.wikimedia.org/wikipedia/en/b/b4/Donald_Duck.svg
-OK   200 cors=* Shrek https://upload.wikimedia.org/wikipedia/en/4/4d/Shrek_%28character%29.png
-BAD  fetch failed Jikan search https://api.jikan.moe/v4/anime?limit=1&q=Naruto
+OK   200 cors=* guest portrait lookup https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&pilicense=any
+OK   200 cors=* Pikachu https://upload.wikimedia.org/wikipedia/en/a/a6/Pok%C3%A9mon_Pikachu_art.png?utm_source=en.wikipedia.org&utm_ca
+OK   200 cors=* SpongeBob https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/SpongeBob_character.svg/330px-SpongeBob_character.svg
+OK   200 cors=* Patrick Star https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Patrick_Star_character.png/330px-Patrick_Star_charact
+BAD  no image for Squidward
+OK   200 cors=* Mr. Krabs https://upload.wikimedia.org/wikipedia/commons/c/ce/Mr_Krabs_character.png?utm_source=en.wikipedia.org&utm_cam
+OK   200 cors=* Mario https://upload.wikimedia.org/wikipedia/en/5/5c/Mario_by_Shigehisa_Nakaue.png?utm_source=en.wikipedia.org&utm_c
+OK   200 cors=* Sonic https://thumb.wikimedia.org/wikipedia/en/thumb/f/f4/Sonic_modern_and_classic_designs.png/330px-Sonic_modern_an
+OK   200 cors=* Mickey Mouse https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Mickey-Mouse.png/330px-Mickey-Mouse.png?utm_source=en
+OK   200 cors=* Donald Duck https://upload.wikimedia.org/wikipedia/en/a/a5/Donald_Duck_angry_transparent_background.png?utm_source=en.wiki
+OK   200 cors=* Shrek https://upload.wikimedia.org/wikipedia/en/4/4d/Shrek_%28character%29.png?utm_source=en.wikipedia.org&utm_campa
+OK   200 cors=* AniList Naruto https://graphql.anilist.co
+   Naruto 25 characters, e.g. Itachi Uchiha, Kakashi Hatake, Naruto Uzumaki
+OK   200 cors=https://lelamsn96-blip.github.io portrait https://s4.anilist.co/file/anilistcdn/character/large/b14-9Kb1E5oel1ke.png
+OK   200 cors=* AniList JoJo's Bizarre Adventure https://graphql.anilist.co
+   JoJo's Bizarre Adventure 13 characters, e.g. Joseph Joestar, Joutarou Kuujou, Dio Brando
+OK   200 cors=https://lelamsn96-blip.github.io portrait https://s4.anilist.co/file/anilistcdn/character/large/b6356-RImEfUfHpC58.png
+OK   200 cors=* AniList Solo Leveling https://graphql.anilist.co
+   Solo Leveling 25 characters, e.g. Jin-U Seong, Hae-In Cha, Narrator
+OK   200 cors=https://lelamsn96-blip.github.io portrait https://s4.anilist.co/file/anilistcdn/character/large/b129928-BCEjVaP0AQSw.png
 OK   200 cors=* Commons search https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrl
 Josh Woodward results 50 usable 47 sample duration 83.03600907029478
 OK   200 cors=* audio file https://upload.wikimedia.org/wikipedia/commons/e/e7/Josh_Woodward_-_The_Bottom_%28Short_version%29.ogg?utm_sou
