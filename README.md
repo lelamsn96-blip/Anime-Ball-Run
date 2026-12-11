@@ -4,7 +4,7 @@ A top-down anime rhythm game for phone browsers: a portrait ball runs a winding 
 
 **Play:** https://lelamsn96-blip.github.io/Anime-Ball-Run/
 
-## How it plays
+## Your own music\n- Choose an MP3/WAV/M4A/OGG file from your Android phone, or paste a direct audio-file URL that allows browser CORS access. The track is decoded locally in the browser for playback and beat detection; it is not uploaded to this repository.\n- Current limitation: the uploaded song plays with its original vocals. Five-character AI singing-voice conversion and stem separation are not implemented as a working user-upload service yet; the interface states this rather than pretending the conversion happened.\n\n## How it plays
 - The ball moves by itself. Tap (or press Space) as it hits a wall: Perfect ±70 ms, Good ±140 ms, otherwise Miss. Misses drain health.
 - Pickups on the path switch the singer between five randomly chosen characters.
 - Watch mode (Settings) plays with no tapping and no game over.
