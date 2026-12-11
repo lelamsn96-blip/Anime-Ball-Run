@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
-import {SPEED, WIDTH, BALL, rng, pickFresh, detectBeats, cornerTimes, buildPath, ballAt, newRun, apply, judgeTap, expire, makeSong} from '../core.js';
+import {SPEED, WIDTH, BALL, PICKUP, rng, pickFresh, detectBeats, cornerTimes, buildPath, ballAt, newRun, makeSong} from '../core.js';
 import {ROSTER, FRANCHISES, GUEST_ROSTER, addGuestImages, castFrom} from '../data.js';
 
 // beat detection on click tracks of known tempo
@@ -46,20 +46,10 @@ for (let seed = 1; seed <= 200; seed++) {
   assert.ok(turns > 50);
 }
 
-// judging
-const notes = [{t: 1}, {t: 2}, {t: 3}];
-assert.equal(judgeTap(notes, 0.5), null);
-assert.equal(judgeTap(notes, 1.03), 'perfect');
-assert.equal(judgeTap(notes, 1.03), null, 'a note counts once');
-assert.equal(judgeTap(notes, 1.9), 'good');
-assert.equal(expire(notes, 3.1), 0);
-assert.equal(expire(notes, 3.2), 1);
-const run = newRun();
-apply(run, 'perfect'); apply(run, 'good'); apply(run, 'miss');
-assert.deepEqual([run.combo, run.maxCombo, run.miss], [0, 2, 1]);
-for (let i = 0; i < 20; i++) apply(run, 'miss');
-assert.equal(run.miss, 21, 'misses are counted but never end the run');
-
+// No tap grades or miss penalties: collection is the only run counter.
+assert.ok(PICKUP < BALL * 0.6, 'character pickups are much smaller than the player ball');
+assert.deepEqual(newRun(), {pickups: 0});
+assert.equal(pickFresh([], [], x => x), null, 'empty character pools fail safely');
 // no back-to-back repeats
 const recent = [];
 let last;
