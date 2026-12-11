@@ -107,12 +107,12 @@ def run():
         check('resume continues from the same place', 0.3 < state(page)['time'] - t1 < 2.5)
 
         page.evaluate('() => { window.tapping = false; }')
-        page.wait_for_function("() => abr().state === 'over'", timeout=60000)
-        check('missing every beat ends in game over', page.locator('#results').is_visible() and state(page)['run']['health'] == 0)
-        page.wait_for_timeout(600)
-        page.screenshot(path=f'{SHOTS}/gameover.png')
+        page.wait_for_timeout(3500)
+        check('misses count but never force a game over', state(page)['state'] == 'playing' and state(page)['run']['miss'] > 0)
+        page.screenshot(path=f'{SHOTS}/misses-continue.png')
         title = state(page)['title']
-        page.locator('#againBtn').tap()
+        page.locator('#pauseBtn').tap()
+        page.locator('#restartBtn').tap()
         page.wait_for_function("() => abr().state === 'playing'", timeout=90000)
         s = state(page)
         check('restart replays the same song from zero', s['title'] == title and s['run']['score'] == 0 and s['time'] < 2)
