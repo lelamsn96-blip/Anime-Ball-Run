@@ -72,7 +72,7 @@ ol{text-align:start;font-size:13px;padding-inline-start:22px}
 </head>
 <body>
 <div id="stage">
-  <canvas id="game" aria-label="Game: tap when the ball hits a wall"></canvas>
+  <canvas id="game" aria-label="Top-down winding path game"></canvas>
 
   <div id="hud" hidden>
     <div class="pill">
@@ -95,9 +95,9 @@ ol{text-align:start;font-size:13px;padding-inline-start:22px}
     <section class="track-picker" aria-label="Choose your own song">
       <label for="songFile" class="track-label">🎵 اختر أغنيتك من الهاتف (MP3 / WAV / M4A / OGG)</label>
       <input id="songFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.flac">
-      <label for="convertedFiles" class="track-label" style="margin-top:12px">🎙️ أو ارفع نسخ الأصوات الخمس الجاهزة (اختَر الملفات الخمسة معاً)</label>
+      <label for="convertedFiles" class="track-label" style="margin-top:12px">🎙️ ارفع نسخ الأصوات الخمس الجاهزة (مرة واحدة فقط)</label>
       <input id="convertedFiles" type="file" accept="audio/mpeg,audio/*,.mp3,.wav,.m4a,.ogg" multiple>
-      <p class="sub">بعد استخراج ملف ZIP الناتج من الدفتر، حدّد ملفات anime_ball_run_voice_1 إلى voice_5 كلها. ستتبدّل النسخة الصوتية عند جمع الشخصية.</p>
+      <p class="sub">بعد استخراج ZIP الناتج من الدفتر، حدّد ملفات voice_1 إلى voice_5 معاً. تُحفظ على هذا الجهاز تلقائياً، ولن تحتاج إلى رفعها في كل مرة.</p>
       <div class="track-divider">أو رابط مباشر لملف صوتي</div>
       <div class="track-url"><input id="songUrl" type="url" inputmode="url" placeholder="https://example.com/song.mp3" autocomplete="off"><button id="loadUrlBtn" type="button">تحميل</button></div>
       <p class="sub" id="trackStatus" role="status">اختيار أغنيتك يجعلها المسار المستخدم في الجولة. الرابط يجب أن يكون مباشراً ويسمح بالوصول من المتصفح.</p>
@@ -155,7 +155,7 @@ const store = {
   get(key, fallback) { try { return JSON.parse(localStorage.getItem('abr.' + key)) ?? fallback; } catch { return fallback; } },
   set(key, value) { try { localStorage.setItem('abr.' + key, JSON.stringify(value)); } catch { /* storage full or blocked */ } },
 };
-const settings = {watch: false, voice: true, sfx: true, online: true, offset: 0, lang: 'en', ...store.get('settings', {})};
+const settings = {watch: false, voice: true, online: true, offset: 0, lang: 'en', ...store.get('settings', {})};
 
 const TEXT = {
   en: {tagline: 'Tap when the ball hits the wall. Five random stars take turns on the mic.', play: 'Start ▶', loading: 'Preparing song…', reroll: '🎲 New cast', scores: 'High scores', settings: 'Settings', done: 'Done', watch: 'Watch mode (no tapping)', voice: 'Character voice', sfx: 'Sound effects', online: 'Online music search disabled', offset: 'Tap timing offset', paused: 'Paused', resume: 'Resume', restart: 'Restart', menu: 'Menu', combo: 'MAX COMBO', accuracy: 'ACCURACY', best: 'BEST', over: 'Game over', clear: 'Track clear!', next: 'Next track', retry: 'Try again', empty: 'No scores yet.', synth: 'Synth voice (not AI conversion)', original: 'Original recording, not converted', converted: 'AI-converted singing: ', fallback: 'That track could not load, playing a built-in song', chars: 'anime franchises', songs: 'upload your own songs'},
@@ -385,7 +385,63 @@ async function compactVoiceBuffer(input) {
   return offline.startRendering();
 }
 
-async function chooseConvertedFiles(fileList) {
+
+let cachedConvertedPromise;
+function openVoiceDb() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('anime-ball-run-audio', 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('tracks');
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+async function saveConvertedCache(track) {
+  const db = await openVoiceDb();
+  const data = {
+    title: track.title,
+    voices: track.buffers.map(buffer => ({
+      sampleRate: buffer.sampleRate,
+      samples: buffer.getChannelData(0).slice()
+    }))
+  };
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction('tracks', 'readwrite');
+    tx.objectStore('tracks').put(data, 'converted-voices');
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+  db.close();
+}
+async function restoreConvertedCache() {
+  if (!cachedConvertedPromise) cachedConvertedPromise = (async () => {
+    const db = await openVoiceDb();
+    const data = await new Promise((resolve, reject) => {
+      const tx = db.transaction('tracks', 'readonly');
+      const req = tx.objectStore('tracks').get('converted-voices');
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+    db.close();
+    if (!data || data.voices?.length !== 5) return null;
+    const buffers = data.voices.map(v => {
+      const buffer = audioContext().createBuffer(1, v.samples.length, v.sampleRate);
+      buffer.copyToChannel(v.samples, 0);
+      return buffer;
+    });
+    const beats = detectBeats(buffers[0].getChannelData(0), buffers[0].sampleRate);
+    if (beats.length < 8) return null;
+    return {
+      id: 'converted:cached:' + data.title, title: data.title,
+      artist: 'خمس نسخ صوتية محفوظة على الجهاز', license: 'ملفات صوتية أضفتها بنفسك',
+      kind: 'converted', buffers, beats,
+      duration: Math.min(...buffers.map(b => b.duration)),
+      voices: Array.from({length: 5}, (_, i) => ({name: 'Voice ' + (i + 1)}))
+    };
+  })().catch(() => null);
+  return cachedConvertedPromise;
+}
+\nasync function chooseConvertedFiles(fileList) {
   const files = Array.from(fileList || []);
   if (!files.length) return;
   try {
@@ -420,7 +476,13 @@ async function chooseConvertedFiles(fileList) {
       voices:Array.from({length:5},(_,i)=>({name:'Voice '+(i+1)}))
     };
     upcoming = Promise.resolve(selectedConvertedTrack);
-    setTrackStatus('تم تجهيز الأصوات الخمسة. عند بدء اللعب ستتبدّل النسخة الصوتية مع الشخصية التي تجمعها.');
+    try {
+      await saveConvertedCache(selectedConvertedTrack);
+      cachedConvertedPromise = Promise.resolve(selectedConvertedTrack);
+      setTrackStatus('تم تجهيز الأصوات الخمسة وحفظها بهذا الجهاز. لن تحتاج إلى رفعها مرة ثانية على هذا المتصفح.');
+    } catch {
+      setTrackStatus('تم تجهيز الأصوات الخمسة لهذه الجولة، لكن المتصفح لم يسمح بحفظها للاستخدام القادم.');
+    }
   } catch (error) {
     selectedConvertedTrack = null;
     upcoming = selectedTrack ? Promise.resolve(selectedTrack) : null;
@@ -779,167 +841,148 @@ function portrait(c, x, y, radius, sx = 1, sy = 1, angle = 0) {
 
 function draw() {
   const g = game, theme = themeAt(g, g.segment);
-  const angle = g.ball.angle || 0;
-  const fx = Math.cos(angle), fy = Math.sin(angle);
-  const rx = -fy, ry = fx;
-  const project = (x, y) => {
-    const dx = x - g.ball.x, dy = y - g.ball.y;
-    const forward = dx * fx + dy * fy;
-    const lateral = dx * rx + dy * ry;
-    const scale = Math.max(0.16, Math.min(1.28, 760 / (760 + forward)));
-    return {x: W * 0.5 + lateral * scale, y: H * 0.79 - forward * scale * 0.76, scale, forward};
-  };
-  const edge = (i, side) => {
-    const a = g.points[Math.max(0, i - 1)], b = g.points[Math.min(g.points.length - 1, i + 1)];
-    const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
-    return project(g.points[i].x - dy / len * WIDTH * 0.5 * side,
-                   g.points[i].y + dx / len * WIDTH * 0.5 * side);
-  };
-  const from = Math.max(0, g.segment - 2), to = Math.min(g.points.length - 1, g.segment + 12);
+  const from = Math.max(0, g.segment - 4);
+  const to = Math.min(g.points.length - 1, g.segment + 10);
+  const screen = (x, y) => ({x: x + g.camX + g.shakeX, y: y + g.camY + g.shakeY});
+  const center = [];
+  for (let i = from; i <= to; i++) center.push(screen(g.points[i].x, g.points[i].y));
+
   const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#050914');
-  bg.addColorStop(0.52, theme.bg);
-  bg.addColorStop(1, '#080b16');
+  bg.addColorStop(0, '#030712');
+  bg.addColorStop(0.55, theme.bg);
+  bg.addColorStop(1, '#050816');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  // Cave roof glow and distant tunnel mouth.
-  const glow = ctx.createRadialGradient(W * 0.5, H * 0.34, 4, W * 0.5, H * 0.34, W * 0.8);
-  glow.addColorStop(0, theme.rocks ? '#8b5cf633' : '#7dd3fc33');
+  // Top-down cave lighting: the route is a continuous winding ribbon in world space.
+  const glow = ctx.createRadialGradient(W * .5, H * .5, 12, W * .5, H * .5, W * .72);
+  glow.addColorStop(0, theme.rocks ? '#a78bfa22' : '#7dd3fc22');
   glow.addColorStop(1, '#02061700');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
 
-  const left = [], right = [];
-  for (let i = from; i <= to; i++) {
-    left.push(edge(i, -1));
-    right.push(edge(i, 1));
-  }
-  // Deep dark cave outside the corridor.
-  ctx.beginPath();
-  left.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
-  for (let i = right.length - 1; i >= 0; i--) ctx.lineTo(right[i].x, right[i].y);
-  ctx.closePath();
-  ctx.fillStyle = theme.wall;
-  ctx.fill();
-
-  // Corridor floor, drawn as perspective quads from the far end toward the player.
-  for (let j = left.length - 2; j >= 0; j--) {
-    const a = left[j], b = left[j + 1], c = right[j + 1], d = right[j];
+  const strokeRoute = (color, width, blur = 0) => {
+    ctx.save();
     ctx.beginPath();
-    ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.lineTo(d.x, d.y);
-    ctx.closePath();
-    ctx.fillStyle = j % 2 ? theme.floor : (theme.rocks ? '#b8a9e8' : '#dbeafe');
-    ctx.globalAlpha = j % 2 ? 0.96 : 0.88;
-    ctx.fill();
-    ctx.globalAlpha = 1;
-  }
+    center.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    if (blur) { ctx.shadowColor = color; ctx.shadowBlur = blur; }
+    ctx.stroke();
+    ctx.restore();
+  };
 
-  // Raised rails with bright inner edges and perspective-scaled supports.
+  // Outer cave wall, raised dark rim, then the bright walkable floor.
+  strokeRoute('#02040c', WIDTH + 38, 7);
+  strokeRoute(theme.wall, WIDTH + 22);
+  strokeRoute(theme.floor, WIDTH);
+  strokeRoute(theme.rocks ? '#c4b5fd' : '#bae6fd', WIDTH - 9, 10);
+
+  // Keep a clean, light central lane while preserving the actual bends and turns.
+  ctx.save();
+  ctx.beginPath();
+  center.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+  ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = theme.rocks ? '#6d5ca4' : '#6b9fbe';
+  ctx.globalAlpha = .48;
+  ctx.setLineDash([11, 15]);
+  ctx.stroke();
+  ctx.restore();
+
+  // Side rails are calculated from the local direction of the winding route.
   for (const side of [-1, 1]) {
+    ctx.save();
     ctx.beginPath();
     for (let i = from; i <= to; i++) {
-      const p = edge(i, side);
+      const a = g.points[Math.max(0, i - 1)], b = g.points[Math.min(g.points.length - 1, i + 1)];
+      const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+      const p = screen(g.points[i].x - dy / len * (WIDTH * .5 - 5) * side,
+                       g.points[i].y + dx / len * (WIDTH * .5 - 5) * side);
       if (i === from) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
     }
     ctx.lineCap = ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#020617';
-    ctx.lineWidth = 12;
-    ctx.stroke();
-    ctx.strokeStyle = theme.rocks ? '#c4b5fd' : '#7dd3fc';
+    ctx.strokeStyle = theme.rocks ? '#f5f3ff' : '#e0f2fe';
     ctx.lineWidth = 4;
+    ctx.shadowColor = theme.rocks ? '#c4b5fd' : '#7dd3fc';
+    ctx.shadowBlur = 8;
     ctx.stroke();
-    for (let i = from; i <= to; i++) {
-      const p = edge(i, side);
-      if (i % 2 === 0 && p.forward > 0) {
-        ctx.fillStyle = '#e2e8f0';
-        ctx.globalAlpha = Math.max(0.15, p.scale * 0.7);
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, Math.max(1.2, 3 * p.scale), 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-      }
+    ctx.restore();
+  }
+
+  // Cave stones outside both rails, positioned in world space so the bends are obvious.
+  for (let i = from; i <= to; i++) {
+    const a = g.points[Math.max(0, i - 1)], b = g.points[Math.min(g.points.length - 1, i + 1)];
+    const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len, ny = dx / len;
+    const p = g.points[i];
+    const r = rng(i * 7919 + 23);
+    for (const side of [-1, 1]) {
+      const q = screen(p.x + nx * side * (WIDTH * .5 + 28 + r() * 26),
+                       p.y + ny * side * (WIDTH * .5 + 28 + r() * 26));
+      if (q.x < -50 || q.x > W + 50 || q.y < -50 || q.y > H + 50) continue;
+      ctx.fillStyle = '#020617';
+      ctx.globalAlpha = .65;
+      ctx.beginPath();
+      ctx.ellipse(q.x, q.y, 9 + r() * 15, 7 + r() * 12, r() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
     }
   }
 
-  // Rock teeth and cave-side silhouettes.
-  if (theme.rocks) {
-    for (let i = from; i <= to; i++) {
-      const a = left[i - from], b = right[i - from];
-      const r = rng(i + 41);
-      for (const p of [a, b]) {
-        if (p.forward < -40 || p.forward > 2300) continue;
-        ctx.fillStyle = '#0b1020';
-        ctx.globalAlpha = 0.45;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, Math.max(3, 16 * p.scale) * (0.65 + r() * 0.7), 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-      }
-    }
-  }
-
-  // Beat gates, pickups and particles share the same camera projection.
+  // Pickups, collision rings and particles use the same top-down camera transform.
   for (const w of g.rings) {
-    const p = project(w.x, w.y);
-    ctx.globalAlpha = Math.max(0, w.alpha) * Math.max(0.25, p.scale);
+    const p = screen(w.x, w.y);
+    ctx.globalAlpha = Math.max(0, w.alpha);
     ctx.strokeStyle = w.color;
-    ctx.lineWidth = Math.max(1.5, 4 * p.scale);
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.ellipse(p.x, p.y, w.r * p.scale, w.r * p.scale * 0.58, 0, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, w.r, 0, Math.PI * 2);
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
 
-  if (!g.watch) {
-    const now = songTime(), next = g.notes.find(n => !n.done && n.t > now - 0.1);
-    if (next && next.t - now < 0.8) {
-      const corner = project(g.points[g.notes.indexOf(next) + 1].x, g.points[g.notes.indexOf(next) + 1].y);
-      ctx.strokeStyle = '#f97316';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.ellipse(corner.x, corner.y, (BALL + Math.max(0, next.t - now) * 70) * corner.scale,
-        (BALL + Math.max(0, next.t - now) * 70) * corner.scale * 0.58, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-  }
-
   const pulse = performance.now() / 190;
   for (const p of g.pickups) {
-    if (p.taken || p.segment < from || p.segment >= to) continue;
-    const q = project(p.x, p.y);
-    if (q.forward < -20 || q.forward > 2400) continue;
-    portrait(cast[p.who], q.x, q.y, Math.max(7, 21 * q.scale + Math.sin(pulse + p.segment) * 2 * q.scale));
+    if (p.taken || p.segment < from || p.segment > to) continue;
+    const q = screen(p.x, p.y);
+    if (q.x < -35 || q.x > W + 35 || q.y < -35 || q.y > H + 35) continue;
+    ctx.save();
+    ctx.shadowColor = cast[p.who].color;
+    ctx.shadowBlur = 14;
+    portrait(cast[p.who], q.x, q.y, 18 + Math.sin(pulse + p.segment) * 2);
+    ctx.restore();
   }
   for (const p of g.particles) {
-    const q = project(p.x, p.y);
-    ctx.globalAlpha = Math.max(0, p.alpha) * Math.max(0.2, q.scale);
+    const q = screen(p.x, p.y);
+    ctx.globalAlpha = Math.max(0, p.alpha);
     ctx.fillStyle = p.color;
     ctx.beginPath();
-    ctx.arc(q.x, q.y, Math.max(1, p.r * q.scale), 0, Math.PI * 2);
+    ctx.arc(q.x, q.y, Math.max(1, p.r), 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
 
-  // The player stays near the bottom of the screen as the cave scrolls forward.
-  const grow = 1 + g.grow * 0.45;
-  const ballSize = BALL * 1.05;
+  const player = screen(g.ball.x, g.ball.y);
+  const grow = 1 + g.grow * .45;
   ctx.save();
   ctx.shadowColor = cast[g.singer].color;
   ctx.shadowBlur = 22;
-  portrait(cast[g.singer], W * 0.5, H * 0.79, ballSize,
-    (1 - g.squash * 0.4) * grow, (1 + g.squash * 0.4) * grow, g.impact);
+  portrait(cast[g.singer], player.x, player.y, BALL * 1.08,
+    (1 - g.squash * .4) * grow, (1 + g.squash * .4) * grow, g.impact);
   ctx.restore();
 
   if (g.pop) {
     ctx.globalAlpha = Math.min(1, g.pop.life * 2);
-    ctx.font = '900 30px system-ui';
+    ctx.font = '900 28px system-ui';
     ctx.textAlign = 'center';
     ctx.lineWidth = 6;
     ctx.strokeStyle = '#1e293b';
-    ctx.strokeText(g.pop.text, W / 2, H * 0.34);
+    ctx.strokeText(g.pop.text, W / 2, H * .22);
     ctx.fillStyle = g.pop.color;
-    ctx.fillText(g.pop.text, W / 2, H * 0.34);
+    ctx.fillText(g.pop.text, W / 2, H * .22);
     ctx.globalAlpha = 1;
   }
 }
@@ -1056,7 +1099,7 @@ function applyLanguage() {
   document.querySelectorAll('[data-i18n]').forEach(el => (el.textContent = t(el.dataset.i18n)));
   showLibraryInfo();
 }
-for (const [id, key] of [['setWatch', 'watch'], ['setVoice', 'voice'], ['setSfx', 'sfx'], ['setOnline', 'online']]) {
+for (const [id, key] of [['setWatch', 'watch'], ['setVoice', 'voice'], ['setOnline', 'online']]) {
   $('#' + id).checked = settings[key];
   $('#' + id).onchange = e => {
     settings[key] = e.target.checked;
