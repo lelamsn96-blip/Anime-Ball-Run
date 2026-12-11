@@ -431,7 +431,8 @@ async function restoreConvertedCache() {
   })().catch(() => null);
   return cachedConvertedPromise;
 }
-\nasync function chooseConvertedFiles(fileList) {
+
+async function chooseConvertedFiles(fileList) {
   const files = Array.from(fileList || []);
   if (!files.length) return;
   try {
