@@ -84,7 +84,6 @@ def run():
         page.locator('#startBtn').tap()
         page.wait_for_function("() => abr().state === 'playing' && abr().time > 0", timeout=90000)
         check('a round starts with music clock running', True, state(page)['title'])
-        page.evaluate(TAPPER)
         angles = []
         for i in range(14):
             page.wait_for_timeout(1000)
@@ -92,7 +91,7 @@ def run():
             if i == 7: page.screenshot(path=f'{SHOTS}/play.png')
         s = state(page)
         r = s['run']
-        check('on-beat taps score', r['perfect'] + r['good'] >= 8 and r['miss'] <= 2 and r['score'] > 0, f"{r}")
+        check('automatic run collects character orbs', r['pickups'] >= 1, f"{r}")
         check('path winds (heading keeps changing)', len(set(angles)) >= 5, f'{angles}')
         check('pickups collected by collision and singer changes', s['taken'] >= 2, f"{s['taken']} collected")
         dist = page.evaluate("() => { const s = abr(); const p = s.points[s.segment]; return Math.hypot(s.ball.x - p.x, s.ball.y - p.y); }")
@@ -106,9 +105,8 @@ def run():
         page.wait_for_timeout(1000)
         check('resume continues from the same place', 0.3 < state(page)['time'] - t1 < 2.5)
 
-        page.evaluate('() => { window.tapping = false; }')
         page.wait_for_timeout(3500)
-        check('misses count but never force a game over', state(page)['state'] == 'playing' and state(page)['run']['miss'] > 0)
+        check('automatic movement continues without taps or game-over penalties', state(page)['state'] == 'playing')
         page.screenshot(path=f'{SHOTS}/misses-continue.png')
         title = state(page)['title']
         page.locator('#pauseBtn').tap()
@@ -122,9 +120,6 @@ def run():
         page.locator('#pauseBtn').tap()
         page.locator('#paused [data-menu]').tap()
         check('menu button returns to menu', page.locator('#menu').is_visible())
-        page.locator('#scoresBtn').tap()
-        check('high score saved', page.locator('#scoreList li').count() >= 1)
-        page.locator('#scores [data-close]').tap()
 
         if not LIVE:
             # shorter built-in songs, so the end of a track is reachable
@@ -135,7 +130,6 @@ def run():
             page.reload(); page.wait_for_function('() => window.abr')
             page.locator('#startBtn').tap()
             page.wait_for_function("() => abr().state === 'playing'", timeout=60000)
-            page.evaluate(TAPPER)
             page.wait_for_function("() => abr().state === 'over'", timeout=40000)
             title = state(page)['title']
             check('track ends on results screen', 'clear' in page.locator('#resultTitle').inner_text().lower())
@@ -175,26 +169,16 @@ def run():
             page.screenshot(path=f'{SHOTS}/menu-ar-small.png')
             page.locator('#startBtn').tap()
             page.wait_for_function("() => abr().state === 'playing' && abr().time > 5", timeout=60000)
-            check('watch mode plays without tapping or losing', state(page)['run']['miss'] == 0)
+            check('watch mode runs automatically without tap penalties', state(page)['state'] == 'playing')
             page.screenshot(path=f'{SHOTS}/watch-small.png')
 
-        # Five converted voice mixes should be saved on-device after one selection.
+        # The old manual five-file upload flow must not return.
         if page.locator('#paused').is_visible():
             page.locator('#paused [data-menu]').tap()
         elif page.locator('#hud').is_visible():
             page.locator('#pauseBtn').tap()
             page.locator('#paused [data-menu]').tap()
-        voice_files = [
-            {'name': f'anime_ball_run_voice_{i}.wav', 'mimeType': 'audio/wav', 'buffer': clicks(seconds=12)}
-            for i in range(1, 6)
-        ]
-        page.locator('#convertedFiles').set_input_files(voice_files)
-        page.wait_for_function("() => document.querySelector('#trackStatus').textContent.includes('حفظها بهذا الجهاز')", timeout=60000)
-        page.reload(); page.wait_for_function('() => window.abr')
-        page.locator('#startBtn').tap()
-        page.wait_for_function("() => abr().state === 'playing'", timeout=90000)
-        check('five converted voices restore from device cache without re-upload', state(page)['kind'] == 'converted', state(page)['kind'])
-        page.screenshot(path=f'{SHOTS}/cached-voices.png')
+        check('legacy five-file upload control removed', page.locator('#convertedFiles').count() == 0)
 
         expected = ('Failed to load resource',)
         bad = [e for e in errors if not e.startswith(expected)]
