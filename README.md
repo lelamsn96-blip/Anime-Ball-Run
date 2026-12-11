@@ -4,7 +4,15 @@ A top-down anime rhythm game for phone browsers: a portrait ball runs a winding 
 
 **Play:** https://lelamsn96-blip.github.io/Anime-Ball-Run/
 
-## Your own music\n- Choose an MP3/WAV/M4A/OGG file from your Android phone, or paste a direct audio-file URL that allows browser CORS access. The track is decoded locally in the browser for playback and beat detection; it is not uploaded to this repository.\n- Current limitation: the uploaded song plays with its original vocals. Five-character AI singing-voice conversion and stem separation are not implemented as a working user-upload service yet; the interface states this rather than pretending the conversion happened.\n\n## How it plays
+## Your own music
+
+- Choose an MP3/WAV/M4A/OGG file from your Android phone, or paste a direct audio-file URL that allows browser CORS access. The original file is decoded locally in the browser.
+- To switch between five converted singing voices during a run, first prepare five full-song mixes with the [Kaggle five-voice notebook](tools/Anime_Ball_Run_Five_Voice_Colab.ipynb). It separates vocals, converts them with Seed-VC, and mixes each converted vocal with the same instrumental.
+- Add one song and five consented voice-reference clips (`voice1` through `voice5`) to a private Kaggle Dataset, attach it to a Kaggle Notebook with GPU enabled, and run the notebook cells from top to bottom. Free GPU access is not guaranteed; the notebook has not yet been verified in a live Kaggle GPU session.
+- Download and extract the resulting ZIP on your phone. In the game, choose all five files named `anime_ball_run_voice_1.mp3` through `anime_ball_run_voice_5.mp3` in the five-voice upload field. The game prepares the five tracks locally and crossfades between them when you collect characters.
+- Use only songs you have rights to process and voice references you own or have explicit permission to use. Do not imitate an actor or celebrity without consent. The Kaggle notebook processes files in its temporary runtime; review the model's license before redistribution.
+
+## How it plays
 - The ball moves by itself. Tap (or press Space) as it hits a wall: Perfect ±70 ms, Good ±140 ms, otherwise Miss. Misses drain health.
 - Pickups on the path switch the singer between five randomly chosen characters.
 - Watch mode (Settings) plays with no tapping and no game over.
