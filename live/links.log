@@ -19,8 +19,8 @@ OK   200 cors=* AniList Solo Leveling https://graphql.anilist.co
    Solo Leveling 14 characters, e.g. Jin-U Seong, Hae-In Cha, Igris
 OK   200 cors=https://lelamsn96-blip.github.io portrait https://s4.anilist.co/file/anilistcdn/character/large/b129928-BCEjVaP0AQSw.png
 OK   200 cors=* Commons search https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrl
-Josh Woodward results 50 usable 47 sample duration 83.03600907029478
+Josh Woodward results 50 usable 48 sample duration 83.03600907029478
 OK   200 cors=* audio file https://upload.wikimedia.org/wikipedia/commons/e/e7/Josh_Woodward_-_The_Bottom_%28Short_version%29.ogg?utm_sou
 OK   200 cors=* Commons search https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrl
-Kevin MacLeod results 50 usable 42 sample duration 306.2073469387755
+Kevin MacLeod results 50 usable 43 sample duration 306.2073469387755
 OK   200 cors=* audio file https://upload.wikimedia.org/wikipedia/commons/7/77/Beethoven_-_Rondino_in_Eb_for_Wind_Octet.ogg?utm_source=co
