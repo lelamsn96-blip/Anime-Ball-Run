@@ -582,7 +582,7 @@ const takeTrack = () => { const p = upcoming || prepareTrack(); upcoming = null;
 const canvas = $('#game'), ctx = canvas.getContext('2d');
 let W = 0, H = 0;
 function resize() {
-  const d = Math.min(devicePixelRatio || 1, 2);
+  const d = Math.min(devicePixelRatio || 1, 1.5);
   W = canvas.clientWidth;
   H = canvas.clientHeight;
   canvas.width = W * d;
@@ -770,7 +770,7 @@ function update(dt) {
 
   if (now >= song.duration) return finish(true);
 
-  const ease = 1 - Math.pow(0.87, frames);
+  const ease = 1 - Math.exp(-12 * dt);
   g.camX += (W / 2 - pos.x - g.camX) * ease;
   g.camY += (H * 0.52 - pos.y - g.camY) * ease;
   g.squash *= Math.pow(0.82, frames);
@@ -967,7 +967,7 @@ function draw() {
 }
 function frame(time) {
   if (game && state === 'playing') {
-    const dt = Math.min((time - game.last) / 1000, 0.05);
+    const dt = Math.min((time - game.last) / 1000, 0.12);
     game.last = time;
     update(Math.max(0, dt));
     if (game.ball) draw();
