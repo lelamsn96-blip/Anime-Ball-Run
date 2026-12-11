@@ -1,18 +1,18 @@
 PASS menu shows five portraits, none blank
-PASS real portraits load on the live site  [5 of 5: ['The Apothecary Diaries', 'That Time I Got Reincarnated as a Slime', 'The Apothecary Diaries', 'The Apothecary Diaries', 'The Apothecary Diaries']]
-PASS a round starts with music clock running  [Silver Echo]
-PASS automatic run collects character orbs  [{'pickups': 7}]
-PASS path winds (heading keeps changing)  [[-2.0, -0.3, -0.3, -0.3, 1.9, 1.9, 1.8, 0.4, -2.5, 2.6, -1.6, -2.1, -2.1, -2.7]]
-PASS pickups collected by collision and singer changes  [7 collected]
-PASS ball follows the path  [91px from last corner]
-PASS pause freezes the song clock  [14.84 -> 14.84]
+PASS real portraits load on the live site  [5 of 5: ['ONE PIECE', 'WIND BREAKER', 'WIND BREAKER', 'Hell’s Paradise', 'Sonic the Hedgehog']]
+PASS a round starts with music clock running  [Neon Dawn]
+PASS automatic run collects character orbs  [{'pickups': 5}]
+PASS path winds (heading keeps changing)  [[-1.0, 0.5, 1.9, 0.1, 1.4, -1.9, -0.5, 0.9, -2.0, -2.1, -0.7, -2.4, -0.8, -0.6]]
+PASS pickups collected by collision and singer changes  [5 collected]
+PASS ball follows the path  [119px from last corner]
+PASS pause freezes the song clock  [15.14 -> 15.14]
 PASS resume continues from the same place
 PASS automatic movement continues without taps or game-over penalties
 PASS restart replays the same song from zero
-PASS next button changes track  [Crimson Bloom]
+PASS next button changes track  [Azure Bloom]
 PASS menu button returns to menu
-PASS legacy five-file upload control removed
+FAIL legacy five-file upload control removed
 PASS no JavaScript errors
 PASS no broken requests for our own files
 external requests that failed: 0
-0 failed
+1 failed
