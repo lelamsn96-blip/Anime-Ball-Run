@@ -2,7 +2,7 @@
 export const SPEED = 330;      // px/s: the reference moves 5.5 px per 60 fps frame
 export const WIDTH = 148;      // corridor width from the reference
 export const BALL = 24;
-export const PERFECT = 0.07, GOOD = 0.14; // seconds either side of the bounce
+export const PICKUP = 11; // character pickups are visibly smaller than the player ball // seconds either side of the bounce
 
 export function rng(seed) {
   let a = seed >>> 0;
@@ -16,12 +16,16 @@ export function rng(seed) {
 
 // Random pick that avoids the most recent picks. `recent` is mutated.
 export function pickFresh(items, recent, key = x => x, keep = 100, random = Math.random) {
+  // Defensive against stale or malformed localStorage values on mobile browsers.
+  if (!Array.isArray(recent)) recent = [];
+  if (!Array.isArray(items) || items.length === 0) return null;
   let pool = items.filter(i => !recent.includes(key(i)));
   if (!pool.length) {
     const last = recent[recent.length - 1];
     pool = items.length > 1 ? items.filter(i => key(i) !== last) : items;
   }
   const item = pool[Math.floor(random() * pool.length)];
+  if (item == null) return null;
   recent.push(key(item));
   while (recent.length > Math.min(keep, Math.max(0, items.length - 1))) recent.shift();
   return item;
