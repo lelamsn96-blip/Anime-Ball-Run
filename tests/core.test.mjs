@@ -56,9 +56,9 @@ assert.equal(expire(notes, 3.1), 0);
 assert.equal(expire(notes, 3.2), 1);
 const run = newRun();
 apply(run, 'perfect'); apply(run, 'good'); apply(run, 'miss');
-assert.deepEqual([run.combo, run.maxCombo, run.health], [0, 2, 92]);
+assert.deepEqual([run.combo, run.maxCombo, run.miss], [0, 2, 1]);
 for (let i = 0; i < 20; i++) apply(run, 'miss');
-assert.equal(run.health, 0);
+assert.equal(run.miss, 21, 'misses are counted but never end the run');
 
 // no back-to-back repeats
 const recent = [];
