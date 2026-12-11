@@ -90,52 +90,39 @@ function pointSegment(px, py, a, b) {
   return Math.hypot(px - a.x - dx * u, py - a.y - dy * u);
 }
 
-// Zigzag corridor: point i is reached exactly at its time `t`.
+// Procedural corridor: each run starts in a different direction and turns across the full 2D plane.
 export function buildPath(times, random) {
   const points = [{ x: 0, y: 0, t: 0, drift: 0 }];
-  let angle = -Math.PI * (0.3 + random() * 0.4), dir = 1;
+  let angle = random() * Math.PI * 2;
+  let turnSide = random() < 0.5 ? -1 : 1;
   for (let i = 0; i < times.length; i++) {
-    const a = points[points.length - 1];
-    const length = SPEED * (times[i] - a.t);
+    const a = points[points.length - 1], length = SPEED * (times[i] - a.t);
     let choice = null;
-    for (let attempt = 0; attempt < 24 && !(choice && choice.clear >= WIDTH * 1.1); attempt++) {
-      let d = dir;
-      if (random() < 0.7) d = -d;
-      const h = i === 0 ? angle : angle + d * Math.PI * (0.34 + random() * 0.34);
+    for (let attempt = 0; attempt < 36 && !(choice && choice.clear >= WIDTH * 1.1); attempt++) {
+      const side = random() < 0.24 ? -turnSide : turnSide;
+      const h = angle + side * (1.05 + random() * 1.0);
       const x = a.x + Math.cos(h) * length, y = a.y + Math.sin(h) * length;
       let clear = Infinity;
-      for (let k = Math.max(0, points.length - 14); k < points.length - 2; k++) {
-        for (const u of [0.35, 0.6, 0.85, 1]) {
-          clear = Math.min(clear, pointSegment(a.x + (x - a.x) * u, a.y + (y - a.y) * u, points[k], points[k + 1]));
-        }
-      }
-      if (!choice || clear > choice.clear) choice = { x, y, h, d, clear };
+      for (let k = Math.max(0, points.length - 18); k < points.length - 2; k++)
+        for (const u of [0.25, 0.5, 0.75, 1]) clear = Math.min(clear, pointSegment(a.x+(x-a.x)*u,a.y+(y-a.y)*u,points[k],points[k+1]));
+      if (!choice || clear > choice.clear) choice = {x,y,h,side,clear};
     }
-    angle = choice.h;
-    dir = choice.d;
-    points.push({
-      x: choice.x, y: choice.y, t: times[i],
-      drift: (random() * 2 - 1) * (WIDTH / 2 - BALL - 8),
-    });
+    angle = choice.h; turnSide = choice.side;
+    points.push({x:choice.x,y:choice.y,t:times[i],drift:(random()*2-1)*(WIDTH/2+14)});
   }
   return points;
 }
 
-// Ball position at time `t`, drifting inside the corridor and meeting each corner on time.
+// Ball position at time t, constrained by the corridor's physical side walls.
 export function ballAt(points, t, hint = 0) {
   let i = Math.max(0, Math.min(hint, points.length - 2));
   while (i > 0 && points[i].t > t) i--;
   while (i < points.length - 2 && points[i + 1].t <= t) i++;
-  const a = points[i], b = points[i + 1];
-  const u = Math.max(0, Math.min(1, (t - a.t) / (b.t - a.t || 1)));
-  const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
-  const side = b.drift * Math.sin(Math.PI * u);
-  return {
-    x: a.x + dx * u - (dy / len) * side,
-    y: a.y + dy * u + (dx / len) * side,
-    angle: Math.atan2(dy, dx),
-    segment: i,
-  };
+  const a=points[i], b=points[i+1], u=Math.max(0,Math.min(1,(t-a.t)/(b.t-a.t||1)));
+  const dx=b.x-a.x, dy=b.y-a.y, len=Math.hypot(dx,dy)||1;
+  const rawSide=b.drift*Math.sin(Math.PI*u), limit=WIDTH/2-BALL-2;
+  const wallHit=Math.abs(rawSide)>=limit, side=Math.max(-limit,Math.min(limit,rawSide));
+  return {x:a.x+dx*u-(dy/len)*side,y:a.y+dy*u+(dx/len)*side,angle:Math.atan2(dy,dx),segment:i,wallHit};
 }
 
 export function newRun() {
