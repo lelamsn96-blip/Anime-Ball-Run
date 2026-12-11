@@ -54,8 +54,7 @@ input[type=range]{width:45%}
 #stats{position:absolute;top:70px;left:12px;right:12px;display:flex;justify-content:space-between;font-weight:900;text-shadow:0 2px 0 #1e293b,0 0 6px #1e293b;direction:ltr}
 #score{font-size:24px}
 #combo{font-size:20px;color:#facc15}
-#health{position:absolute;top:105px;left:12px;width:120px;height:8px;background:#1e293bcc;border-radius:8px;overflow:hidden}
-#health i{display:block;height:100%;background:#34d399;transition:width .2s}
+
 #now{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;background:rgba(15,23,42,.88);border-radius:14px;padding:6px}
 #art{width:44px;height:44px;border-radius:9px;flex:none}
 #now div{min-width:0;flex:1}
@@ -81,7 +80,6 @@ ol{text-align:start;font-size:13px;padding-inline-start:22px}
       <button id="pauseBtn" aria-label="Pause">Ⅱ</button>
     </div>
     <div id="stats"><span id="score">0</span><span id="combo"></span></div>
-    <div id="health"><i></i></div>
     <div id="now"><canvas id="art" width="88" height="88"></canvas><div><b id="songTitle"></b><small id="songInfo"></small></div><button id="nextBtn" aria-label="Next track">⏭</button></div>
   </div>
   <div id="count"></div>
@@ -114,8 +112,7 @@ ol{text-align:start;font-size:13px;padding-inline-start:22px}
     <h2 data-i18n="settings"></h2>
     <label class="set"><span data-i18n="watch"></span><input type="checkbox" id="setWatch"></label>
     <label class="set"><span data-i18n="voice"></span><input type="checkbox" id="setVoice"></label>
-    <label class="set"><span data-i18n="sfx"></span><input type="checkbox" id="setSfx"></label>
-    <label class="set"><span data-i18n="online"></span><input type="checkbox" id="setOnline"></label>
+        <label class="set"><span data-i18n="online"></span><input type="checkbox" id="setOnline"></label>
     <label class="set"><span><span data-i18n="offset"></span> <b id="offsetValue" dir="ltr"></b></span><input type="range" id="setOffset" min="-200" max="300" step="10"></label>
     <label class="set"><span>Language / اللغة</span><select id="setLang"><option value="en">English</option><option value="ar">العربية</option></select></label>
     <button class="primary" data-close data-i18n="done"></button>
@@ -337,13 +334,6 @@ function sing(out, note, at, voice) {
   }
   amp.connect(out);
   for (const node of [osc, vibrato]) { node.start(at); node.stop(at + note.dur + 0.05); }
-}
-
-function sfx(verdict) {
-  if (!settings.sfx) return;
-  const ac = audioContext(), at = ac.currentTime;
-  if (verdict === 'miss') tone(ac, ac.destination, {freq: 150, to: 70, at, dur: 0.18, type: 'sawtooth', gain: 0.12});
-  else tone(ac, ac.destination, {freq: verdict === 'perfect' ? 1320 : 880, at, dur: 0.09, type: 'triangle', gain: 0.14});
 }
 
 async function playClip(name) {
@@ -677,7 +667,6 @@ function begin(song) {
   $('#songInfo').textContent = `${song.artist} · ${song.style ? song.style + ' · ' : ''}${song.license}`;
   for (const id of ['menu', 'paused', 'results', 'settings', 'scores']) $('#' + id).hidden = true;
   $('#hud').hidden = false;
-  $('#health').hidden = game.watch;
   $('#stats').hidden = game.watch;
   updateStats();
   setSinger(0);
@@ -711,13 +700,11 @@ async function start(song) {
 function updateStats() {
   $('#score').textContent = game.run.score.toLocaleString('en');
   $('#combo').textContent = game.run.combo > 1 ? game.run.combo + '×' : '';
-  $('#health i').style.width = game.run.health + '%';
 }
 
 function verdict(name) {
   apply(game.run, name);
   game.pop = {text: name.toUpperCase(), color: {perfect: '#facc15', good: '#34d399', miss: '#ef4444'}[name], life: 1};
-  sfx(name);
   updateStats();
 }
 
@@ -790,7 +777,6 @@ function update(dt) {
 
   if (!g.watch) {
     for (let missed = expire(g.notes, now); missed > 0; missed--) verdict('miss');
-    if (g.run.health <= 0) return finish(false);
   }
   if (now >= song.duration) return finish(true);
 
