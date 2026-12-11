@@ -141,6 +141,20 @@ export function ballAt(points, t, hint = 0) {
   };
 }
 
+// Place each character orb on the exact route position and keep its song timestamp.
+export function makePickup(points, segment, who) {
+  const a = points[segment], b = points[segment + 1];
+  if (!a || !b) return null;
+  const t = (a.t + b.t) / 2;
+  const pos = ballAt(points, t, segment);
+  return { x: pos.x, y: pos.y, t, segment: pos.segment, who, taken: false };
+}
+
+// Swept time crossing: catches an orb even when a slow phone skips over it between frames.
+export function pickupCrossed(pickup, previousTime, currentTime) {
+  return !pickup.taken && pickup.t > previousTime && pickup.t <= currentTime;
+}
+
 export function newRun() {
   return { pickups: 0 };
 }
