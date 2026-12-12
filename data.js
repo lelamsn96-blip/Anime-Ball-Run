@@ -54,7 +54,7 @@ export function addGuestImages(json) {
 export const ANILIST = 'https://graphql.anilist.co';
 export const CAST_QUERY = 'query($s:String){Media(search:$s,type:ANIME,sort:SEARCH_MATCH){title{english romaji}characters(sort:[FAVOURITES_DESC],perPage:15){nodes{name{full}image{large}}}}}';
 // English dub credits are fetched for the exact selected character within its anime; no cross-character actor substitution.
-export const VOICE_ACTOR_QUERY = 'query($s:String){Media(search:$s,type:ANIME,sort:SEARCH_MATCH){id title{english romaji} characters(sort:[FAVOURITES_DESC],perPage:50){edges{node{name{full}} voiceActors(language:ENGLISH){name{full}}}}}}';
+export const VOICE_ACTOR_QUERY = 'query($s:String){Media(search:$s,type:ANIME,sort:SEARCH_MATCH){id title{english romaji} characters(sort:[FAVOURITES_DESC],perPage:50){edges{node{name{full}} voiceActors(language:JAPANESE){name{full}}}}}}';
 export function castFrom(json) {
   const media = json.data?.Media;
   const series = media?.title.english || media?.title.romaji;
