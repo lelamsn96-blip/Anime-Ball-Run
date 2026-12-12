@@ -1,19 +1,19 @@
 PASS menu shows five portraits, none blank
-PASS real portraits load on the live site  [5 of 5: ["KONOSUBA -God's blessing on this wonderful world!", 'Disney', 'Undead Unluck', "KONOSUBA -God's blessing on this wonderful world!", "KONOSUBA -God's blessing on this wonderful world!"]]
-PASS a round starts with music clock running  [Frozen Voyage]
-PASS automatic run collects character orbs  [{'pickups': 5}]
-PASS path winds (heading keeps changing)  [[-1.0, 0.5, 2.2, 1.1, -0.3, 1.6, 1.7, -0.2, 1.7, 0.6, 0.4, 2.1, 1.0, 2.6]]
-PASS pickups collected by collision and singer changes  [5 collected]
-PASS ball follows the path  [180px from last corner]
-PASS pause freezes the song clock  [14.91 -> 14.91]
+PASS real portraits load on the live site  [5 of 5: ['JUJUTSU KAISEN', "KONOSUBA -God's blessing on this wonderful world!", 'JUJUTSU KAISEN', 'JUJUTSU KAISEN', 'Kaguya-sama: Love is War']]
+PASS a round starts with music clock running  [Silver Comet]
+PASS automatic run collects character orbs  [{'pickups': 6}]
+PASS path winds (heading keeps changing)  [[-1.4, 0.6, -0.7, -3.1, -1.9, -1.8, -3.0, 2.2, 0.4, 1.8, 2.0, 0.4, 3.0, -2.2]]
+PASS pickups collected by collision and singer changes  [6 collected]
+PASS ball follows the path  [172px from last corner]
+PASS pause freezes the song clock  [15.13 -> 15.13]
 PASS resume continues from the same place
 PASS automatic movement continues without taps or game-over penalties
 PASS restart replays the same song from zero
-PASS next button changes track  [Crimson Comet]
+PASS next button changes track  [Golden Dawn]
 PASS menu button returns to menu
 PASS legacy five-file upload control removed
 PASS no JavaScript errors
 PASS no broken requests for our own files
-external requests that failed: 1
+external requests that failed: 2
    404 https://graphql.anilist.co/
 0 failed
