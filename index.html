@@ -173,7 +173,7 @@ ol{text-align:start;font-size:13px;padding-inline-start:22px}
       </div>
       <p class="sub" id="libInfo"></p>
       <div class="voice-credit-box">
-        <div class="voice-credit-title"><span>🎙️ مؤدو الأصوات الإنجليزية</span><small>لكل شخصية على حدة</small></div>
+        <div class="voice-credit-title"><span>🎙️ مؤدو الأصوات اليابانية</span><small>لكل شخصية على حدة</small></div>
         <div id="voiceCredits" class="voice-credit-list" aria-live="polite"></div>
       </div>
     </section>
@@ -361,14 +361,14 @@ function renderCast() {
       Object.assign(document.createElement('small'), {textContent:c.series,dir:'auto'}));
     return card;
   }));
-  renderEnglishVoiceCredits();
+  renderJapaneseVoiceCredits();
 }
-const englishVoiceCreditCache = new Map();
+const japaneseVoiceCreditCache = new Map();
 function normalizeCreditName(value) {
   return String(value || '').normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 }
-async function fetchEnglishVoiceActors(series) {
-  if (!englishVoiceCreditCache.has(series)) {
+async function fetchJapaneseVoiceActors(series) {
+  if (!japaneseVoiceCreditCache.has(series)) {
     const request = getJson(ANILIST, {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
@@ -381,18 +381,18 @@ async function fetchEnglishVoiceActors(series) {
         edges: media?.characters?.edges || []
       };
     }).catch(error => {
-      englishVoiceCreditCache.delete(series);
+      japaneseVoiceCreditCache.delete(series);
       throw error;
     });
-    englishVoiceCreditCache.set(series, request);
+    japaneseVoiceCreditCache.set(series, request);
   }
-  return englishVoiceCreditCache.get(series);
+  return japaneseVoiceCreditCache.get(series);
 }
-async function renderEnglishVoiceCredits() {
+async function renderJapaneseVoiceCredits() {
   const root = $('#voiceCredits');
   if (!root) return;
   if (!cast.length) {
-    root.textContent = 'أضف شخصيات حتى نبحث عن مؤدي كل واحدة.';
+    root.textContent = 'أضف شخصيات حتى نبحث عن مؤديها الياباني الأصلي.';
     return;
   }
   const snapshot = cast.slice();
@@ -402,7 +402,7 @@ async function renderEnglishVoiceCredits() {
     row.dataset.character = charKey(character);
     const info = document.createElement('div');
     const name = Object.assign(document.createElement('b'), {textContent: character.name});
-    const status = Object.assign(document.createElement('small'), {textContent: 'جارٍ البحث عن مؤدي النسخة الإنجليزية…'});
+    const status = Object.assign(document.createElement('small'), {textContent: 'جارٍ البحث عن مؤدي النسخة اليابانية…'});
     info.append(name,status);
     row.append(info);
     return row;
@@ -412,7 +412,7 @@ async function renderEnglishVoiceCredits() {
     if (!row) return;
     const status = row.querySelector('small');
     try {
-      const result = await fetchEnglishVoiceActors(character.series);
+      const result = await fetchJapaneseVoiceActors(character.series);
       const match = result.edges.find(edge =>
         normalizeCreditName(edge.node?.name?.full) === normalizeCreditName(character.name)
       );
@@ -420,10 +420,10 @@ async function renderEnglishVoiceCredits() {
       row.classList.remove('pending');
       if (!actors.length) {
         row.classList.add('missing');
-        status.textContent = 'لم يظهر مؤدٍ إنجليزي لهذه الشخصية في سجل AniList.';
+        status.textContent = 'لم يظهر مؤدٍ ياباني لهذه الشخصية في سجل AniList.';
         return;
       }
-      status.textContent = actors.map(actor => actor.name.full).join(' / ') + ' · English dub';
+      status.textContent = actors.map(actor => actor.name.full).join(' / ') + ' · Japanese voice';
       if (result.id) {
         const link = document.createElement('a');
         link.href = 'https://anilist.co/anime/' + encodeURIComponent(result.id);
